@@ -16,12 +16,10 @@ PyCAS-SSO is a Python client for the CAS protocol (Central Authentication Servic
 - **User Attributes** : Extract user attribute from CAS response.
 - **Multi-HTTP Clients** : Support for `requests`, `httpx`, and `aiohttp`.
 - **Async/Await** : Optional support for asynchronous programming.
+- **Django Support** : Integrate CAS authentication in Django application.
 
 To get started read the [](quickstart) documentation.
 
-```{caution}
-This library is in early version. Bugs may still exist, particularly in advanced CAS features and structure might be subject to change. Use it at your own risk.
-```
 
 ---
 
@@ -31,6 +29,7 @@ This library is in early version. Bugs may still exist, particularly in advanced
 :maxdepth: 1
 
 quickstart
+django/index
 example/index
 api/index
 changelog

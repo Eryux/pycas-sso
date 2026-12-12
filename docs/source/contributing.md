@@ -130,7 +130,7 @@ Closes #123
 
 ### Automatic AI Generation: Not Allowed
 
-Contributions consisting of **automatically generated code or report** from AI systems (code generation tools, ChatGPT code output, etc.) are **rejected**. We require human authorship and responsibility for all contributions.
+Contributions consisting of **automatically generated code or report** from AI systems (code generation tools, code output, etc.) are **rejected**. We require human authorship and responsibility for all contributions.
 
 ### Intelligent AI Use: Encouraged with Safeguards
 
