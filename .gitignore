@@ -104,3 +104,6 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Django migrations
+pycas_sso/apps/django/migrations/
