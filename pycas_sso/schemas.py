@@ -5,7 +5,6 @@ from __future__ import annotations
 """"Data schemas returned after CAS client operations."""
 
 from dataclasses import dataclass
-from urllib.parse import urlparse, parse_qs
 from datetime import datetime
 
 from typing import TYPE_CHECKING
@@ -55,7 +54,7 @@ class CASProxyData:
 
     client: CASClientBase
 
-    proxy_ticket:str
+    proxy_ticket: str
     
 
 @dataclass
