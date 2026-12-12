@@ -1,4 +1,5 @@
 import pytest
+import pytest_asyncio
 
 from pycas_sso.cas import CASClient
 from pycas_sso.schemas import CASLoginData, CASServiceValidateData, CASProxyData
@@ -21,7 +22,7 @@ def cas_client(request, provider, service, callback):
 
 ASYNC_CAS_CLIENTS = [ "httpx", "aiohttp" ]
 
-@pytest.fixture(params = ASYNC_CAS_CLIENTS)
+@pytest_asyncio.fixture(params = ASYNC_CAS_CLIENTS)
 async def async_cas_client(request, provider, service, callback):
     client = CASClient.create(
         provider, service, callback, http_lib = request.param, is_async = True
@@ -99,7 +100,7 @@ def assert_service_validate_success(username, pgt):
 @pytest.fixture
 def assert_proxy_validate_success(username, pgt):
     def _factory(client):
-        return CASServiceValidateData(client, username,pgt,
+        return CASServiceValidateData(client, username, pgt,
             proxies = [
                 "https://proxy1.example.com/",
                 "https://proxy2.example.com/"
