@@ -30,7 +30,7 @@ To get started read the [](quickstart) documentation.
 
 quickstart
 django/index
-example/index
+flask/index
 api/index
 changelog
 contributing
