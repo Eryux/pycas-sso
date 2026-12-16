@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
-from asgiref.sync import iscoroutinefunction, markcoroutinefunction
+from asgiref.sync import markcoroutinefunction
+from inspect import iscoroutinefunction
 
 from django.contrib import auth
 from django.http import HttpRequest, HttpResponseForbidden
