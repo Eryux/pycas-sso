@@ -11,7 +11,7 @@ Flask integration with PyCAS-SSO is only available in synchronous mode.
 - requests or httpx library
 
 
-## 1. Implement authentication logic
+## 1. Implement authentication logic for your application
 
 By default, Flask does not include an authentication or user system. PyCAS-SSO provides the necessary tools to integrate the CAS authentication workflow in Flask, but it is up to you to develop the bridge between the CAS user and your application.
 

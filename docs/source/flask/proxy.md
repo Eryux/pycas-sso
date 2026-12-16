@@ -200,9 +200,9 @@ def proxy_ticket_call():
 ```
 
 
-## Authenticate with CAS Proxy Ticket
+## Authenticate with a CAS Proxy Ticket
 
-Unlike basic authentication using Service Tickets, using Proxy Tickets for authentication requires less configuration and setup.
+Unlike authentication using Service Tickets, using Proxy Tickets for authentication requires less configuration and setup.
 
 ```python
 # settings.py

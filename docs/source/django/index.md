@@ -8,7 +8,7 @@ The fastest way to authenticate users of your Django application with CAS and Py
 :maxdepth: 1
 
 basic
-configuration
-faq
+configs
 proxy
+drf
 ```

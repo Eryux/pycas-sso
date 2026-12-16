@@ -8,7 +8,7 @@ PyCAS-SSO provides the necessary tools to retrieve and store the proxy granting 
 ## Retrieve PGT and send request to another service
 
 ```{note}
-You must have already configured your application for CAS authentication before continuing. If not, see the [Authenticate user with PyCAS-SSO in Django](./basic.md) page.
+You must have already configured your application for CAS authentication before continuing. If not, follow the [Quick start](./basic.md) page.
 ```
 
 - In your Django `settings.py` file:
@@ -81,7 +81,7 @@ def myview(request):
     # remote service to contact:
     proxy_ticket = CASUserProxy.objects.get_proxy_ticket(request, service)
 
-    # We can now use the PT to send a request the remote service:
+    # We can now use the PT to send a request to the remote service:
     r = requests.get(service, params = {'ticket': proxy_ticket})
 
     return HttpResponse(r.content)

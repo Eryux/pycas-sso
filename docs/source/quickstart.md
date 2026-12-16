@@ -172,6 +172,5 @@ You can also use:
 
 ## Go Further
 
-- Go to the [](example/index) section for more examples.
 - Check the [](api/index) to discover all possibilities and features offered by the library.
 - Take a look at the [CAS Protocol Documentation](https://apereo.github.io/cas/7.3.x/protocol/Protocol-Overview.html) from Apereo.
