@@ -13,7 +13,6 @@ CAS_DEFAULT_SETTINGS = {
     "CAS_USERMODEL_FIELD": "username",
     "CAS_MATCH_FIELD_ATTR": "cas:user",
     "CAS_MAP_USERDATA": {},
-    "CAS_PROXY_CALLBACK_URL": None,
     "CAS_ALLOWED_PROXIES": [],
     "CAS_REDIRECT_FIELD": "next",
     "CAS_ERROR_MSG": "Your account does not exist or is not authorized to log in.",
