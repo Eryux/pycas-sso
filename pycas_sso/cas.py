@@ -13,7 +13,7 @@ from .clients.core import CASClientBase
 
 # List of supported HTTP libraries
 
-SUPPORTED_HTTP_LIBS = [ 'httpx', 'requests', 'aiohttp' ]
+SUPPORTED_HTTP_LIBS = [ 'httpx', 'httpx2', 'requests', 'aiohttp' ]
 
 # ---------------------------
 
@@ -59,7 +59,7 @@ class CASClient:
             *args: Positional arguments to pass to the CASClient subclass constructor.
             http_lib (str, optional): The HTTP library to use for requests.
                 Defaults to 'default' (auto-detect).
-                Supported values: 'default', 'httpx', 'requests', 'aiohttp'
+                Supported values: 'default', 'httpx', 'httpx2', 'requests', 'aiohttp'
             **kwargs: Keyword arguments to pass to the CASClient subclass constructor.
         
         Returns:
@@ -107,6 +107,9 @@ class CASClient:
         if http_lib == 'httpx':
             from .clients.httpx import CASClient_Httpx
             return CASClient_Httpx(provider, service_url, callback_url, *args, **kwargs)
+        elif http_lib == 'httpx2':
+            from .clients.httpx2 import CASClient_Httpx2
+            return CASClient_Httpx2(provider, service_url, callback_url, *args, **kwargs)
         elif http_lib == 'requests':
             from .clients.requests import CASClient_Requests
             return CASClient_Requests(provider, service_url, callback_url, *args, **kwargs)

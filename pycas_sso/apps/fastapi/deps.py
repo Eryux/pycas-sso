@@ -88,7 +88,7 @@ class CASServiceAuthentication(CASBaseAuthentication):
 
         async with CASClient.create(
             settings.cas_endpoint, settings.cas_service_url, settings.cas_login_url,
-            http_lib = "httpx", is_async = True, **settings.cas_client_kwargs
+            http_lib = settings.cas_client_http_lib, is_async = True, **settings.cas_client_kwargs
         ) as cas:
             try:
                 if settings.cas_version == 1:
@@ -139,7 +139,7 @@ class CASProxyAuthentication(CASBaseAuthentication):
 
         async with CASClient.create(
             settings.cas_endpoint, settings.cas_service_url, settings.cas_login_url,
-            http_lib = "httpx", is_async = True, **settings.cas_client_kwargs
+            http_lib = settings.cas_client_http_lib, is_async = True, **settings.cas_client_kwargs
         ) as cas:
             try:
                 data = await cas.aproxy_validate(ticket, version = self.CAS_VERSION)

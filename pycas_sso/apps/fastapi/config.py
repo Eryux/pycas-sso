@@ -26,6 +26,10 @@ class CASSettings(BaseSettings):
     # This is the page that will receive the CAS service ticket.
     cas_login_url: str = ""
 
+    # HTTP client library used by PyCAS-SSO. If `default` is specified, it will select
+    # the first compatible library installed otherwise choose between httpx or httpx2.
+    cas_client_http_lib: str = "httpx2"
+
     # HTTP client additional parameters passed during initialization.
     # This is useful to set the request timeout or other option. Available options are
     # specific to the HTTP client.

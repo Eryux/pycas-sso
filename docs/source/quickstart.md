@@ -4,7 +4,7 @@ This section covers basic installation and usage of the PyCAS-SSO library.
 
 ## Requirements
 
-- Python 3.10 or newer.
+- Python 3.11 or newer.
 
 
 ## Installation
@@ -33,11 +33,12 @@ If you want to use another HTTP client with PyCAS-SSO refer to the list of suppo
 
 ### Supported HTTP Clients
 
-| Client | Synchronous | Asynchronous | Installation |
-|--------|-----------|------------|--------------|
-| `requests` | ✅ | ❌ | `pip install pycas-sso[requests]` |
-| `httpx` | ✅ | ✅ | `pip install pycas-sso[httpx]` |
-| `aiohttp` | ❌ | ✅ | `pip install pycas-sso[aiohttp]` |
+|   Client   | Synchronous | Asynchronous |           Installation            |
+|------------|-------------|--------------|-----------------------------------|
+| `requests` | ✅         | ❌           | `pip install pycas-sso[requests]` |
+| `httpx`    | ✅         | ✅           | `pip install pycas-sso[httpx]`    |
+| `httpx2`   | ✅         | ✅           | `pip install pycas-sso[httpx2]`   |
+| `aiohttp`  | ❌         | ✅           | `pip install pycas-sso[aiohttp]`  |
 
 
 ### From Git Repository

@@ -9,7 +9,7 @@ from pycas_sso.schemas import CASLoginData, CASServiceValidateData, CASProxyData
 # testing all http libs.
 # ===========================
 
-CAS_CLIENTS = [ "httpx", "requests" ]
+CAS_CLIENTS = [ "httpx", "httpx2", "requests" ]
 
 @pytest.fixture(params = CAS_CLIENTS)
 def cas_client(request, provider, service, callback):
@@ -20,7 +20,7 @@ def cas_client(request, provider, service, callback):
     client.close()
 
 
-ASYNC_CAS_CLIENTS = [ "httpx", "aiohttp" ]
+ASYNC_CAS_CLIENTS = [ "httpx", "httpx2", "aiohttp" ]
 
 @pytest_asyncio.fixture(params = ASYNC_CAS_CLIENTS)
 async def async_cas_client(request, provider, service, callback):

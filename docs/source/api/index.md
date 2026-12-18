@@ -33,7 +33,11 @@
 **Never use client interface directly, use factory method [](#pycas_sso.cas.CASClient.create) instead.**
 
 ```{eval-rst}
+.. autoclass:: pycas_sso.clients.httpx_core.CASClientBaseHTTPX
+
 .. autoclass:: pycas_sso.clients.httpx.CASClient_Httpx
+
+.. autoclass:: pycas_sso.clients.httpx2.CASClient_Httpx2
 
 .. autoclass:: pycas_sso.clients.requests.CASClient_Requests
 

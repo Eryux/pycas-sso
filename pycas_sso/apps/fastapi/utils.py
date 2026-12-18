@@ -13,7 +13,7 @@ async def get_proxy_ticket(request: Request, pgt: str, service: str) -> str:
 
     async with CASClient.create(
         settings.cas_endpoint, settings.cas_service_url, settings.cas_login_url,
-        http_lib = "httpx", is_async = True, **settings.cas_client_kwargs
+        http_lib = settings.cas_client_http_lib, is_async = True, **settings.cas_client_kwargs
     ) as cas:
         data = await cas.aproxy(pgt, service)
 

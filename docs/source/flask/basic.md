@@ -8,7 +8,7 @@ Flask integration with PyCAS-SSO is only available in synchronous mode.
 
 - Flask 3+
 - PyCAS-SSO 1.0 or newer
-- requests or httpx library
+- requests or httpx/2 library
 
 
 ## 1. Implement authentication logic for your application

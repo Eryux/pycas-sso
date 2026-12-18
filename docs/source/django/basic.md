@@ -4,7 +4,7 @@
 
 - Django 5.2+ or 6+
 - PyCAS-SSO 1.0 or newer
-- requests or httpx library
+- requests or httpx/2 library
 
 ```{danger}
 While PyCAS-SSO is compatible with `aiohttp`, it's **not recommended** for Django integration due to its lack of support for synchronous request, even though Django uses `ASGI` it might call synchronous codes.

@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Python client for the CAS protocol, compatible with several HTTP clients with asynchronous support."
 keywords = ["cas", "sso", "central authentication service", "authentication", "cas protocol", "security"]
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 
 authors = [ 
     { name = "Eryux", email = "nicolas@bark.com" } 
@@ -20,7 +20,6 @@ classifiers = [
   "License :: OSI Approved :: BSD License",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -45,6 +44,10 @@ dev = [
 
 httpx = [
     "httpx"
+]
+
+httpx2 = [
+    "httpx2"
 ]
 
 requests = [

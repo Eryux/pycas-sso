@@ -15,7 +15,7 @@ async def get_login_url(request: Request):
 
     async with CASClient.create(
         settings.cas_endpoint, settings.cas_service_url, settings.cas_login_url,
-        http_lib = "httpx", is_async = True, **settings.cas_client_kwargs
+        http_lib = settings.cas_client_http_lib, is_async = True, **settings.cas_client_kwargs
     ) as cas:
         if next_param:
             login_url = cas.login_form_url(extra_params = {
@@ -32,6 +32,6 @@ async def get_logout_url(request: Request):
 
     async with CASClient.create(
         settings.cas_endpoint, settings.cas_service_url, settings.cas_login_url,
-        http_lib = "httpx", is_async = True, **settings.cas_client_kwargs
+        http_lib = settings.cas_client_http_lib, is_async = True, **settings.cas_client_kwargs
     ) as cas:
         return cas.logout_url(service = settings.cas_logout_redirect_url)

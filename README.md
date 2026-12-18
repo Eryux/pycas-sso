@@ -1,7 +1,7 @@
 # PyCAS-SSO
 
 [![PyPI](https://img.shields.io/badge/PyPI-pycas--sso-blue)](https://pypi.org/project/pycas-sso/)
-[![Python Version](https://img.shields.io/badge/Python->=3.10-yellowgreen)](https://www.python.org/downloads/)
+[![Python Version](https://img.shields.io/badge/Python->=3.11-yellowgreen)](https://www.python.org/downloads/)
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-orange.svg)](https://opensource.org/license/bsd-3-clause)
 [![tests](https://github.com/unguestapp/pycas-sso/actions/workflows/tests.yml/badge.svg)](https://github.com/unguestapp/pycas-sso/actions/workflows/tests.yml)
 ![coverage](https://img.shields.io/badge/Coverage-94%25-lightgrey)
@@ -13,7 +13,7 @@ PyCAS-SSO is a Python client for the CAS protocol (Central Authentication Servic
 - **Client for CAS Protocol** : Implementation of the CAS protocol (1.0, 2.0 and 3.0).
 - **Ticket validation** : Support Ticket validation using CAS protocol.
 - **User Attributes** : Extract user attribute from CAS response.
-- **Multi-HTTP Clients** : Support for `requests`, `httpx`, and `aiohttp`.
+- **Multi-HTTP Clients** : Support for `requests`, `httpx`, `httpx2` and `aiohttp`.
 - **Async/Await** : Optional support for asynchronous programming.
 - **Works with popular frameworks** : Support for Django, DRF and Flask.
 
@@ -21,7 +21,7 @@ PyCAS-SSO is a Python client for the CAS protocol (Central Authentication Servic
 
 ### Requirements
 
-- Python 3.10 or newer
+- Python 3.11 or newer
 
 ### Basic Installation
 
@@ -47,6 +47,7 @@ pip install pycas-sso[aiohttp]
 |------------|-------------|--------------|-----------------------------------|
 | `requests` | ✅         | ❌           | `pip install pycas-sso[requests]` |
 | `httpx`    | ✅         | ✅           | `pip install pycas-sso[httpx]`    |
+| `httpx2`   | ✅         | ✅           | `pip install pycas-sso[httpx2]`   |
 | `aiohttp`  | ❌         | ✅           | `pip install pycas-sso[aiohttp]`  |
 
 The library will automatically detect the available client if you don't specify one.
