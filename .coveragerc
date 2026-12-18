@@ -1,0 +1,3 @@
+[run]
+source = ./pycas_sso/
+omit = ./pycas_sso/apps/*
