@@ -11,9 +11,15 @@ from .exceptions import CASAuthenticationException
 
 
 class CASAuthenticationBackend:
-    """Backend for CAS authentication with Flask."""
+    """Backend handling CAS ticket validation and proxy ticket retrieval in Flask."""
 
     def __init__(self, extension, app):
+        """Initialize the backend using the Flask application's configuration.
+
+        Args:
+            extension (CASAuthentication): The owning Flask extension instance.
+            app (Flask): The Flask application containing ``CAS_*`` config keys.
+        """
         self.extension = extension
 
         self.CAS_ENDPOINT = app.config["CAS_ENDPOINT"]
@@ -28,8 +34,21 @@ class CASAuthenticationBackend:
     # ---
 
     def authenticate(self, *args, ticket: str = None, **kwargs) -> Optional[CASServiceValidateData]:
-        """
-            Verify a CAS service ticket or a proxy ticket.
+        """Verify a CAS service ticket (``ST-``) or proxy ticket (``PT-``).
+
+        Args:
+            *args: Extra positional arguments (unused).
+            ticket (str, optional): The CAS ticket to validate. Defaults to
+                None.
+            **kwargs: Extra keyword arguments (unused).
+
+        Returns:
+            Optional[CASServiceValidateData]: Validation data returned by CAS,
+                or ``None`` if the ticket is missing or has an unknown prefix.
+
+        Raises:
+            CASAuthenticationException: If ticket validation fails or a proxy
+                is not allowed.
         """
         if not ticket:
             return None
@@ -45,8 +64,14 @@ class CASAuthenticationBackend:
 
 
     def get_proxy_ticket(self, pgt: str, service: str) -> str:
-        """
-            Retrieve a proxy ticket using a PGT for `service` from CAS provider.
+        """Retrieve a proxy ticket for ``service`` using a PGT.
+
+        Args:
+            pgt (str): Valid proxy-granting ticket identifier.
+            service (str): Target service URL for the proxy ticket.
+
+        Returns:
+            str: The issued CAS proxy ticket.
         """
         with CASClient.create(
             self.CAS_ENDPOINT, self.CAS_SERVICE_URL, self.CAS_LOGIN_URL,
@@ -59,6 +84,17 @@ class CASAuthenticationBackend:
     # ---
     
     def _validate_service_ticket(self, ticket) -> CASServiceValidateData:
+        """Validate a CAS service ticket against the configured CAS server.
+
+        Args:
+            ticket (str): The CAS service ticket to validate.
+
+        Returns:
+            CASServiceValidateData: The parsed validation response.
+
+        Raises:
+            CASAuthenticationException: If CAS rejects the service ticket.
+        """
         with CASClient.create(
             self.CAS_ENDPOINT, self.CAS_SERVICE_URL, self.CAS_LOGIN_URL,
             http_lib = self.CAS_CLIENT_HTTPLIB, **self.CAS_CLIENT_KWARGS
@@ -74,6 +110,18 @@ class CASAuthenticationBackend:
 
 
     def _validate_proxy_ticket(self, ticket) -> CASServiceValidateData:
+        """Validate a CAS proxy ticket and verify allowed proxies.
+
+        Args:
+            ticket (str): The CAS proxy ticket to validate.
+
+        Returns:
+            CASServiceValidateData: The parsed validation response.
+
+        Raises:
+            CASAuthenticationException: If validation fails or a proxy is not
+                in ``CAS_ALLOWED_PROXIES``.
+        """
         with CASClient.create(
             self.CAS_ENDPOINT, self.CAS_SERVICE_URL, self.CAS_LOGIN_URL,
             http_lib = self.CAS_CLIENT_HTTPLIB, **self.CAS_CLIENT_KWARGS

@@ -7,6 +7,10 @@ from fastapi.requests import HTTPConnection
 
 
 class CASSettings(BaseSettings):
+    """Pydantic settings model configuring the FastAPI CAS integration.
+
+    Values can be loaded from environment variables or a ``.env`` file.
+    """
 
     model_config = SettingsConfigDict(
         env_file = ".env",
@@ -59,4 +63,13 @@ class CASSettings(BaseSettings):
 
 
 def get_settings(request: HTTPConnection) -> CASSettings:
+    """Retrieve the ``CASSettings`` instance stored on the FastAPI app state.
+
+    Args:
+        request (HTTPConnection): The incoming FastAPI request or WebSocket
+            connection.
+
+    Returns:
+        CASSettings: The CAS configuration attached to ``request.app.state``.
+    """
     return request.app.state.pycas_settings

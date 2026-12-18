@@ -4,6 +4,7 @@ from django.apps import AppConfig
 
 
 class PyCAS_SSOConfig(AppConfig):
+    """Django application configuration for PyCAS-SSO."""
 
     name = "pycas_sso.apps.django"
 

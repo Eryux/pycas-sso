@@ -5,8 +5,12 @@ from .config import get_setting
 
 
 def get_backend() -> CASAuthenticationBackend:
-    """
-        Retrieve CASAuthenticationBackend.
+    """Retrieve the ``CASAuthenticationBackend`` for the current Flask app.
+
+    Caches the backend instance on Flask's application context ``g``.
+
+    Returns:
+        CASAuthenticationBackend: The registered CAS authentication backend.
     """
     from flask import current_app, g
 
@@ -16,9 +20,21 @@ def get_backend() -> CASAuthenticationBackend:
 
 
 def proxy_ticket_required(view):
-    """
-        Authenticate user by a CAS Proxy Ticket provided in request headers
-        and set g.proxy_user with CASServiceValidateData instance.
+    """Decorator requiring a valid CAS proxy ticket in request headers.
+
+    Authenticates the ticket read from ``CAS_PROXY_TICKET_HEADER``, runs any
+    validators in ``CAS_VALIDATE_FUNC``, and attaches the resulting
+    ``CASServiceValidateData`` to ``g.proxy_user``.
+
+    Args:
+        view (Callable): The Flask view function to protect.
+
+    Returns:
+        Callable: The wrapped view function.
+
+    Raises:
+        Forbidden: If the proxy ticket is missing, invalid, or rejected by a
+            validator callback.
     """
     from functools import wraps
     from werkzeug.exceptions import Forbidden

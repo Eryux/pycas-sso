@@ -23,4 +23,12 @@ CAS_DEFAULT_SETTINGS = {
 
 
 def get_setting(option: str):
+    """Retrieve a CAS configuration value from the current Flask application.
+
+    Args:
+        option (str): Configuration key name in ``current_app.config``.
+
+    Returns:
+        Any: The configured value for ``option``.
+    """
     return current_app.config[option]

@@ -19,8 +19,13 @@ from pycas_sso.apps.fastapi.config import get_settings
 
 
 class CASAuthenticatedUser(BaseModel):
-    """
-    Contain user data received from CAS provider.
+    """Pydantic model representing user data returned by the CAS server.
+
+    Attributes:
+        username (str): The authenticated user's username.
+        pgt_iou (str | None): Optional proxy-granting ticket IOU.
+        attrs (dict[str, Any]): Additional user attributes returned by CAS.
+        proxies (list[str] | None): Ordered list of proxy URLs, if any.
     """
 
     username: str
@@ -34,6 +39,15 @@ class CASAuthenticatedUser(BaseModel):
 
     @classmethod
     def from_data(cls, data: CASServiceValidateData) -> 'CASAuthenticatedUser':
+        """Create a ``CASAuthenticatedUser`` from ``CASServiceValidateData``.
+
+        Args:
+            data (CASServiceValidateData): Validation response returned by the
+                CAS client.
+
+        Returns:
+            CASAuthenticatedUser: The populated user model.
+        """
         return cls.model_validate({
             'username': data.username,
             'pgt_iou': data.proxy_granting_ticket,
@@ -43,13 +57,33 @@ class CASAuthenticatedUser(BaseModel):
 
 
 class CASBaseAuthentication(SecurityBase):
+    """Base FastAPI security dependency for CAS ticket authentication."""
 
     def __init__(self, *, scheme: str, scheme_name: str | None = None, 
         description: str | None = None, auto_error: bool = True):
+        """Initialize the CAS security dependency base class.
+
+        Args:
+            scheme (str): Security scheme identifier.
+            scheme_name (str | None, optional): Optional OpenAPI scheme name.
+                Defaults to None.
+            description (str | None, optional): Optional description for
+                OpenAPI documentation. Defaults to None.
+            auto_error (bool, optional): Whether to automatically raise HTTP
+                errors on failure. Defaults to True.
+        """
         pass
 
 
     def _authentication_error(self, message: str) -> HTTPException:
+        """Build an HTTP 401 ``HTTPException`` with the given error message.
+
+        Args:
+            message (str): Human-readable authentication failure reason.
+
+        Returns:
+            HTTPException: Exception configured with HTTP 401 status code.
+        """
         return HTTPException(
             status_code = HTTP_401_UNAUTHORIZED,
             detail = message
@@ -57,10 +91,10 @@ class CASBaseAuthentication(SecurityBase):
 
 
 class CASServiceAuthentication(CASBaseAuthentication):
-    """
-    Verify a CAS service ticket in URL `ticket` query parameter, then
-    return CAS user data provided by CAS provider in a CASAuthenticatedUser
-    model.
+    """Verify a CAS service ticket from the ``ticket`` query parameter.
+
+    Returns the user data provided by the CAS server as a
+    ``CASAuthenticatedUser`` model.
     """
 
     def __init__(self, *,
@@ -68,6 +102,16 @@ class CASServiceAuthentication(CASBaseAuthentication):
         description: str | None = None,
         auto_error: bool = True
     ):
+        """Initialize the service ticket authentication dependency.
+
+        Args:
+            scheme_name (str | None, optional): Optional OpenAPI scheme name.
+                Defaults to the class name.
+            description (str | None, optional): Optional description for
+                OpenAPI documentation. Defaults to None.
+            auto_error (bool, optional): Whether to automatically raise HTTP
+                errors on failure. Defaults to True.
+        """
         self.model = HTTPBaseModel(scheme = 'cas_service_ticket', description = description)
         self.scheme_name = scheme_name or self.__class__.__name__
         self.auto_error = auto_error
@@ -81,6 +125,19 @@ class CASServiceAuthentication(CASBaseAuthentication):
 
 
     async def __call__(self, request: HTTPConnection, ticket: str = "") -> CASAuthenticatedUser:
+        """Validate the CAS service ticket and return the authenticated user.
+
+        Args:
+            request (HTTPConnection): The incoming FastAPI connection.
+            ticket (str, optional): CAS service ticket starting with ``ST-``.
+                Defaults to ``""``.
+
+        Returns:
+            CASAuthenticatedUser: The authenticated CAS user.
+
+        Raises:
+            HTTPException: If the ticket is invalid or rejected by CAS (401).
+        """
         settings = get_settings(request)
 
         if not ticket.startswith("ST-"):
@@ -104,10 +161,10 @@ class CASServiceAuthentication(CASBaseAuthentication):
 
 
 class CASProxyAuthentication(CASBaseAuthentication):
-    """
-    Verify a CAS proxy ticket in header defined by 
-    `CASSettings.cas_proxy_ticket_header`, then return CAS user data provided 
-    by CAS provider in a CASAuthenticatedUser model.
+    """Verify a CAS proxy ticket from the configured request header.
+
+    Reads the header specified by ``CASSettings.cas_proxy_ticket_header`` and
+    returns user data from the CAS server as a ``CASAuthenticatedUser`` model.
     """
 
     def __init__(self, *,
@@ -115,6 +172,16 @@ class CASProxyAuthentication(CASBaseAuthentication):
         description: str | None = None,
         auto_error: bool = True
     ):
+        """Initialize the proxy ticket authentication dependency.
+
+        Args:
+            scheme_name (str | None, optional): Optional OpenAPI scheme name.
+                Defaults to the class name.
+            description (str | None, optional): Optional description for
+                OpenAPI documentation. Defaults to None.
+            auto_error (bool, optional): Whether to automatically raise HTTP
+                errors on failure. Defaults to True.
+        """
         self.model = HTTPBaseModel(scheme = 'cas_proxy_ticket', description = description)
         self.scheme_name = scheme_name or self.__class__.__name__
         self.auto_error = auto_error
@@ -128,6 +195,18 @@ class CASProxyAuthentication(CASBaseAuthentication):
 
 
     async def __call__(self, request: HTTPConnection) -> CASAuthenticatedUser:
+        """Validate the CAS proxy ticket header and return the user.
+
+        Args:
+            request (HTTPConnection): The incoming FastAPI connection.
+
+        Returns:
+            CASAuthenticatedUser: The authenticated CAS user.
+
+        Raises:
+            HTTPException: If the ticket is missing, invalid, rejected by CAS,
+                or comes from a proxy not in ``cas_allowed_proxies`` (401).
+        """
         settings = get_settings(request)
 
         ticket = request.headers.get(settings.cas_proxy_ticket_header)

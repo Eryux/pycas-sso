@@ -5,14 +5,28 @@ from .backend import CASAuthenticationBackend
 
 
 class CASAuthentication:
-    """Flask extension for CAS authentication."""
+    """Flask extension integrating CAS authentication and blueprint routes."""
 
     def __init__(self, app = None):
+        """Initialize the extension, optionally binding it to a Flask app.
+
+        Args:
+            app (Flask, optional): Flask application instance to initialize
+                immediately. Defaults to None.
+        """
         if app is not None:
             self.init_app(app)
 
 
     def init_app(self, app, route_prefix = "/auth/cas", **kwargs):
+        """Register default settings, backend, and CAS blueprint on ``app``.
+
+        Args:
+            app (Flask): The Flask application to configure.
+            route_prefix (str, optional): URL prefix for registering the CAS
+                blueprint. Defaults to ``"/auth/cas"``.
+            **kwargs: Extra keyword arguments (reserved for future use).
+        """
         for option, value in CAS_DEFAULT_SETTINGS.items():
             app.config.setdefault(option, value)
 

@@ -19,6 +19,15 @@ bp = Blueprint("auth:cas", __name__, url_prefix = "/auth/cas")
 # ---
 
 def get_redirect_url(request):
+    """Determine the post-login redirect URL for the current Flask request.
+
+    Args:
+        request (Request): The incoming Flask request object.
+
+    Returns:
+        str: The redirect URL from query args, session, or
+            ``CAS_LOGIN_REDIRECT_URL``.
+    """
     url = request.args.get(
         get_setting("CAS_REDIRECT_FIELD"), session.get("_login_next", None)
     )
@@ -31,8 +40,14 @@ def get_redirect_url(request):
 
 @bp.route("/login", methods = ["GET"])
 def login():
-    """
-        Validate and login the user or redirect to the CAS login form.
+    """Validate a CAS service ticket or redirect to the CAS login form.
+
+    Returns:
+        Response: Redirect to the next URL, error URL, or CAS login form.
+
+    Raises:
+        HTTPException: If ticket validation raises
+            ``CASAuthenticationException``.
     """
     if ticket := request.args.get("ticket", None):
         # Verify the service ticket
@@ -87,8 +102,12 @@ def login():
 
 @bp.route("/logout", methods = ["GET"])
 def logout():
-    """
-        Logout the user from the application and CAS.
+    """Log out the user from the application and redirect to CAS logout.
+
+    Calls ``CAS_LOGOUT_CALLBACK`` if configured before redirecting.
+
+    Returns:
+        Response: Redirect to the CAS server logout URL.
     """
     # Call login callback in CAS_LOGOUT_CALLBACK.
     # This allow application to logout the user.
@@ -109,9 +128,16 @@ def logout():
 
 @bp.route("/proxy/callback", methods = ["GET"])
 def proxy_callback():
-    """
-        Retrieve pgtIou and pgtID from URL and pass them to method specified by
-        `CAS_PROXY_CALLBACK` setting.
+    """Handle CAS proxy callback requests by forwarding ``pgtIou`` and ``pgtId``.
+
+    Invokes the configured ``CAS_PROXY_CALLBACK`` function when both
+    parameters are present.
+
+    Returns:
+        tuple[str, int]: Empty response body with HTTP status code 200.
+
+    Raises:
+        BadRequest: If ``pgtIou`` or ``pgtId`` query parameter is missing.
     """
     pgt_iou = request.args.get("pgtIou", None)
     if not pgt_iou:

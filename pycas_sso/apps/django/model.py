@@ -10,11 +10,19 @@ from .config import get_from_settings
 
 
 class CASUserProxyManager(models.Manager):
+    """Custom manager for ``CASUserProxy`` providing ticket helper methods."""
 
     def get_proxy_ticket(self, request: HttpRequest, service: str) -> str:
-        """
-            Retrieve CASUserProxy for connected user and generate a proxy
-            ticket for specified service.
+        """Retrieve the user's proxy entry and request a proxy ticket.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request containing
+                the authenticated user and session.
+            service (str): Target service URL for which to request a proxy
+                ticket.
+
+        Returns:
+            str: The CAS proxy ticket issued for ``service``.
         """
         user_proxy = self.get(
             pk = request.session.get(get_from_settings("CAS_PROXY_SESSION_FIELD")),
@@ -24,8 +32,16 @@ class CASUserProxyManager(models.Manager):
 
 
     async def aget_proxy_ticket(self, request: HttpRequest, service: str) -> str:
-        """
-            Same as `get_proxy_ticket` but in an async context.
+        """Asynchronously retrieve the user's proxy entry and request a proxy ticket.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request containing
+                the authenticated user and session.
+            service (str): Target service URL for which to request a proxy
+                ticket.
+
+        Returns:
+            str: The CAS proxy ticket issued for ``service``.
         """
         user_proxy = await self.aget(
             pk = await request.session.aget(get_from_settings("CAS_PROXY_SESSION_FIELD")),
@@ -35,8 +51,17 @@ class CASUserProxyManager(models.Manager):
     
 
     def save_proxy_granting_ticket(self, user: User, pgt_iou: str, save: bool = True) -> 'CASUserProxy':
-        """
-            Save pgtiou in database and return CASUserProxy instance
+        """Associate a PGTIOU with a user and optionally persist the record.
+
+        Args:
+            user (User): The authenticated Django user.
+            pgt_iou (str): The proxy-granting ticket IOU returned by CAS.
+            save (bool, optional): Whether to save the instance to the
+                database. Defaults to True.
+
+        Returns:
+            CASUserProxy: The updated or newly created ``CASUserProxy``
+                instance.
         """
         try:
             user_proxy = CASUserProxy.objects.get(pgt_iou = pgt_iou)
@@ -52,8 +77,17 @@ class CASUserProxyManager(models.Manager):
 
 
     async def asave_proxy_granting_ticket(self, user: User, pgt_iou: str, save: bool = True) -> 'CASUserProxy':
-        """
-            Same as `save_proxy_granting_ticket` but in an async context.
+        """Asynchronously associate a PGTIOU with a user and optionally persist it.
+
+        Args:
+            user (User): The authenticated Django user.
+            pgt_iou (str): The proxy-granting ticket IOU returned by CAS.
+            save (bool, optional): Whether to save the instance to the
+                database. Defaults to True.
+
+        Returns:
+            CASUserProxy: The updated or newly created ``CASUserProxy``
+                instance.
         """
         try:
             user_proxy = await CASUserProxy.objects.aget(pgt_iou = pgt_iou)
@@ -70,10 +104,13 @@ class CASUserProxyManager(models.Manager):
 
 
 class CASUserProxy(models.Model):
+    """Model storing CAS proxy-granting ticket mappings for users."""
 
     objects = CASUserProxyManager()
 
     class Meta:
+        """Django model metadata configured from CAS settings."""
+
         managed = get_from_settings("CAS_PROXY_CREATE_TABLE")
 
         db_table = get_from_settings("CAS_PROXY_TABLE_NAME")
@@ -89,8 +126,16 @@ class CASUserProxy(models.Model):
 
 
     def get_proxy_ticket_for(self, target_service: str) -> str:
-        """
-            Retrieve a proxy ticket for `target_service` from CAS provider.
+        """Retrieve a proxy ticket for ``target_service`` from the CAS server.
+
+        Args:
+            target_service (str): Target service URL for the proxy ticket.
+
+        Returns:
+            str: The issued proxy ticket.
+
+        Raises:
+            ValueError: If ``pgt_id`` is ``None``.
         """
         if self.pgt_id is None:
             raise ValueError("`pgt_id` must be filled.")
@@ -108,8 +153,16 @@ class CASUserProxy(models.Model):
 
 
     async def aget_proxy_ticket_for(self, target_service: str) -> str:
-        """
-            Same as `get_proxy_ticket_for` but in an async context.
+        """Asynchronously retrieve a proxy ticket for ``target_service``.
+
+        Args:
+            target_service (str): Target service URL for the proxy ticket.
+
+        Returns:
+            str: The issued proxy ticket.
+
+        Raises:
+            ValueError: If ``pgt_id`` is ``None``.
         """
         if self.pgt_id is None:
             raise ValueError("`pgt_id` must be filled.")

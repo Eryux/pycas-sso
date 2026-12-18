@@ -29,6 +29,22 @@ CAS_DEFAULT_SETTINGS = {
 
 
 def get_from_settings(attr: str):
+    """Retrieve a CAS setting value from Django settings.
+
+    Falls back to ``CAS_DEFAULT_SETTINGS`` when the attribute is optional and
+    not explicitly defined in Django settings.
+
+    Args:
+        attr (str): Name of the setting to retrieve.
+
+    Returns:
+        Any: The configured setting value, or its default value if defined in
+            ``CAS_DEFAULT_SETTINGS``.
+
+    Raises:
+        ImproperlyConfigured: If the setting is missing from Django settings
+            and has no default value.
+    """
     try:
         if attr in CAS_DEFAULT_SETTINGS:
             return getattr(settings, attr, CAS_DEFAULT_SETTINGS[attr])

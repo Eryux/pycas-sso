@@ -18,8 +18,16 @@ from .config import get_from_settings
 
 
 class CASBaseView(View):
+    """Base Django view that loads CAS settings during request setup."""
 
     def setup(self, request, *args, **kwargs):
+        """Initialize CAS configuration attributes from Django settings.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+            *args: Positional arguments passed to the view.
+            **kwargs: Keyword arguments passed to the view.
+        """
         super().setup(request, *args, **kwargs)
         self.CAS_ENDPOINT = get_from_settings("CAS_ENDPOINT")
         self.CAS_SERVICE_URL = get_from_settings("CAS_SERVICE_URL")
@@ -37,10 +45,26 @@ class CASBaseView(View):
 
 
     def is_user_authenticated(self, request):
+        """Return whether the request has an authenticated user.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+
+        Returns:
+            bool: ``True`` if the user is authenticated, ``False`` otherwise.
+        """
         return request.user and request.user.is_authenticated
 
 
     async def ais_user_authenticated(self, request):
+        """Asynchronously return whether the request has an authenticated user.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+
+        Returns:
+            bool: ``True`` if the user is authenticated, ``False`` otherwise.
+        """
         user = await request.auser()
         return user and user.is_authenticated
 
@@ -52,6 +76,15 @@ class CASLoginView(CASBaseView):
     http_method_names = ["get"]
 
     def get(self, request):
+        """Handle GET requests for CAS login and ticket callback.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+
+        Returns:
+            HttpResponseRedirect: Redirect to the next URL, error URL, or CAS
+                login form.
+        """
         if self.is_user_authenticated(request):
             # User already logged
             return HttpResponseRedirect(self.get_redirect_url(request))
@@ -100,6 +133,14 @@ class CASLoginView(CASBaseView):
     # ---
 
     def get_redirect_url(self, request):
+        """Determine the safe post-login redirect URL.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+
+        Returns:
+            str: A validated redirect URL or ``CAS_LOGIN_REDIRECT_URL``.
+        """
         next_url = request.GET.get(
             self.CAS_REDIRECT_FIELD, request.session.get("_login_next", None)
         )
@@ -110,6 +151,15 @@ class CASLoginView(CASBaseView):
 
 
     def get_login_url(self, request, client):
+        """Build the CAS login form URL, forwarding the redirect parameter.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+            client (CASClientBase): CAS client instance used to build the URL.
+
+        Returns:
+            str: The CAS login form URL.
+        """
         next_url = request.GET.get(self.CAS_REDIRECT_FIELD, None)
         if next_url:
             return client.login_form_url(extra_params = {
@@ -119,6 +169,14 @@ class CASLoginView(CASBaseView):
 
 
     def set_user_proxy(self, request, user, validation_data):
+        """Persist the user's proxy-granting ticket and store its ID in session.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+            user (User): The authenticated Django user.
+            validation_data (CASServiceValidateData): Validation data holding
+                the proxy-granting ticket IOU.
+        """
         user_proxy = CASUserProxy.objects.save_proxy_granting_ticket(
             user,
             validation_data.proxy_granting_ticket
@@ -131,8 +189,17 @@ class CASLoginViewAsync(CASLoginView):
     """Same as `CASLoginView` but in an async context."""
 
     async def get(self, request):
+        """Asynchronously handle GET requests for CAS login and callback.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+
+        Returns:
+            HttpResponseRedirect: Redirect to the next URL, error URL, or CAS
+                login form.
+        """
         if await self.ais_user_authenticated(request):
-            HttpResponseRedirect(self.get_redirect_url(request))
+            return HttpResponseRedirect(self.get_redirect_url(request))
         
         if ticket := request.GET.get("ticket", None):
             validation_data = CASServiceValidateData(None, "")
@@ -168,6 +235,14 @@ class CASLoginViewAsync(CASLoginView):
 
     
     async def set_user_proxy(self, request, user, validation_data):
+        """Asynchronously persist the user's proxy-granting ticket in session.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+            user (User): The authenticated Django user.
+            validation_data (CASServiceValidateData): Validation data holding
+                the proxy-granting ticket IOU.
+        """
         user_proxy = await CASUserProxy.objects.asave_proxy_granting_ticket(
             user,
             validation_data.proxy_granting_ticket
@@ -183,6 +258,14 @@ class CASLogoutView(CASBaseView):
     http_method_names = ["get"]
 
     def get(self, request):
+        """Handle GET requests to clear the PGT, log out, and redirect to CAS.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+
+        Returns:
+            HttpResponseRedirect: Redirect to the CAS logout URL.
+        """
         # Remove PGT attached to user from database
         if self.is_user_authenticated(request):
             user_proxy_id = request.session.get(self.CAS_PROXY_SESSION_FIELD, None)
@@ -201,6 +284,12 @@ class CASLogoutView(CASBaseView):
 
 
     def clear_user_proxy(self, request, user_proxy_id):
+        """Delete the stored ``CASUserProxy`` record for the current user.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+            user_proxy_id (int): Primary key of the ``CASUserProxy`` record.
+        """
         CASUserProxy.objects.filter(
             pk = user_proxy_id,
             user = request.user
@@ -212,6 +301,14 @@ class CASLogoutViewAsync(CASLogoutView):
     """Same as `CASLogoutView` but in an async context."""
 
     async def get(self, request):
+        """Asynchronously handle GET requests to log out and redirect to CAS.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+
+        Returns:
+            HttpResponseRedirect: Redirect to the CAS logout URL.
+        """
         # Remove PGT attached to user from database
         if await self.ais_user_authenticated(request):
             user_proxy_id = await request.session.aget(self.CAS_PROXY_SESSION_FIELD, None)
@@ -230,6 +327,12 @@ class CASLogoutViewAsync(CASLogoutView):
 
 
     async def clear_user_proxy(self, request, user_proxy_id):
+        """Asynchronously delete the ``CASUserProxy`` record for the user.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+            user_proxy_id (int): Primary key of the ``CASUserProxy`` record.
+        """
         await CASUserProxy.objects.filter(
             pk = user_proxy_id,
             user = await request.auser()
@@ -241,6 +344,15 @@ class CASProxyCallbackView(CASBaseView):
     """Retrieve pgtIou and pgtId from URL and save them in database."""
 
     def get(self, request):
+        """Handle CAS proxy callback requests by storing ``pgtIou`` and ``pgtId``.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+
+        Returns:
+            HttpResponse: Empty 200 response on success, or
+                ``HttpResponseBadRequest`` if required parameters are missing.
+        """
         pgt_iou = request.GET.get("pgtIou")
         if not pgt_iou:
             return HttpResponseBadRequest("Parameter `pgtIou` is missing.")
@@ -264,6 +376,15 @@ class CASProxyCallbackViewAsync(CASProxyCallbackView):
     """Same as `CASProxyCallbackView` but in an async context."""
 
     async def get(self, request):
+        """Asynchronously handle CAS proxy callback requests.
+
+        Args:
+            request (HttpRequest): The incoming Django HTTP request.
+
+        Returns:
+            HttpResponse: Empty 200 response on success, or
+                ``HttpResponseBadRequest`` if required parameters are missing.
+        """
         pgt_iou = request.GET.get("pgtIou")
         if not pgt_iou:
             return HttpResponseBadRequest("Parameter `pgtIou` is missing.")
