@@ -65,8 +65,8 @@ aiohttp = [
 
 [project.urls]
 Documentation = "https://pycas-sso.readthedocs.io/en/latest/"
-Repository = "https://github.com/unguestapp/pycas-sso"
-Changelog = "https://github.com/unguestapp/pycas-sso/blob/main/CHANGELOG.md"
+Repository = "https://github.com/Eryux/pycas-sso"
+Changelog = "https://github.com/Eryux/pycas-sso/blob/main/CHANGELOG.md"
 
 [tool.pytest.ini_options]
 minversion = "8.0"

@@ -31,7 +31,7 @@ pip install "pycas-sso[httpx]"
 
 ### Manual Installation from GitHub
 
-1. Download the latest release from [GitHub Releases](https://github.com/unguestapp/pycas-sso/releases).
+1. Download the latest release from [GitHub Releases](https://github.com/Eryux/pycas-sso/releases).
 2. Extract the archive and copy the `pycas_sso/` folder into your project.
 3. Install core dependencies:
 

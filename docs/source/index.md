@@ -1,6 +1,6 @@
 # PyCAS-SSO
 
-[![GitHub](https://img.shields.io/badge/github-pycas--sso-blue?logo=github)](https://github.com/unguestapp/pycas-sso)
+[![GitHub](https://img.shields.io/badge/github-pycas--sso-blue?logo=github)](https://github.com/Eryux/pycas-sso)
 [![PyPI](https://img.shields.io/badge/PyPI-pycas--sso-blue)](https://pypi.org/project/pycas-sso/)
 [![Python Version](https://img.shields.io/badge/Python->=3.11-yellowgreen)](https://www.python.org/downloads/)
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-orange.svg)](https://opensource.org/license/bsd-3-clause)
@@ -55,7 +55,7 @@ api/index
 changelog
 contributing
 
-GitHub <https://github.com/unguestapp/pycas-sso>
+GitHub <https://github.com/Eryux/pycas-sso>
 PyPI <https://pypi.org/project/pycas-sso/>
 ```
 
@@ -67,6 +67,6 @@ PyCAS-SSO is distributed under the **BSD-3-Clause** license.
 
 ## Resources
 
-- [PyCAS-SSO on GitHub](https://github.com/unguestapp/pycas-sso)
+- [PyCAS-SSO on GitHub](https://github.com/Eryux/pycas-sso)
 - [CAS Protocol Documentation](https://apereo.github.io/cas/7.3.x/protocol/Protocol-Overview.html)
 - [Apereo CAS](https://www.apereo.org/projects/cas)

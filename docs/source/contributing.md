@@ -8,7 +8,7 @@ This project and everyone participating in it is governed by our Code of Conduct
 
 ## How Can I Contribute?
 
-Contribution to this project take place on its [GitHub](https://github.com/unguestapp/pycas-sso) repository.
+Contribution to this project take place on its [GitHub](https://github.com/Eryux/pycas-sso) repository.
 
 ### Reporting Bugs
 

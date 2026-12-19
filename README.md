@@ -3,7 +3,7 @@
 [![PyPI](https://img.shields.io/badge/PyPI-pycas--sso-blue)](https://pypi.org/project/pycas-sso/)
 [![Python Version](https://img.shields.io/badge/Python->=3.11-yellowgreen)](https://www.python.org/downloads/)
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-orange.svg)](https://opensource.org/license/bsd-3-clause)
-[![tests](https://github.com/unguestapp/pycas-sso/actions/workflows/tests.yml/badge.svg)](https://github.com/unguestapp/pycas-sso/actions/workflows/tests.yml)
+[![tests](https://github.com/Eryux/pycas-sso/actions/workflows/tests.yml/badge.svg)](https://github.com/Eryux/pycas-sso/actions/workflows/tests.yml)
 
 **PyCAS-SSO** is a Python client for the **CAS (Central Authentication Service)** protocol. It supports both synchronous and asynchronous code, works with multiple HTTP libraries, and includes ready-to-use integrations for popular web frameworks.
 
@@ -136,7 +136,7 @@ pytest -vv
 
 ## 📝 License
 
-This project is licensed under BSD-3-Clause or later. See [LICENSE](https://github.com/unguestapp/pycas-sso/blob/main/LICENSE) for more details.
+This project is licensed under BSD-3-Clause or later. See [LICENSE](https://github.com/Eryux/pycas-sso/blob/main/LICENSE) for more details.
 
 ## 👤 Author
 
@@ -144,11 +144,11 @@ This project is licensed under BSD-3-Clause or later. See [LICENSE](https://gith
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please refer to [CONTRIBUTING.md](https://github.com/unguestapp/pycas-sso/blob/main/CONTRIBUTING.md) for guidelines.
+Contributions are welcome! Please refer to [CONTRIBUTING.md](https://github.com/Eryux/pycas-sso/blob/main/CONTRIBUTING.md) for guidelines.
 
 ## 📋 Changelog
 
-See [CHANGELOG.md](https://github.com/unguestapp/pycas-sso/blob/main/CHANGELOG.md) for the history of changes.
+See [CHANGELOG.md](https://github.com/Eryux/pycas-sso/blob/main/CHANGELOG.md) for the history of changes.
 
 ## 📖 Resources
 
