@@ -172,6 +172,7 @@ class CASUserProxy(models.Model):
             get_from_settings("CAS_SERVICE_URL"), 
             get_from_settings("CAS_LOGIN_URL"),
             http_lib = get_from_settings("CAS_CLIENT_HTTPLIB"),
+            is_async = True,
             **(get_from_settings("CAS_CLIENT_KWARGS"))
         ) as cas:
             data = await cas.aproxy(self.pgt_id, target_service)

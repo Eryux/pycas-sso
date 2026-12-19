@@ -15,8 +15,8 @@ def get_backend() -> CASAuthenticationBackend:
     from flask import current_app, g
 
     if "pycas_sso_backend" not in g:
-        g.pycass_sso_backend = current_app.extensions["pycas_sso"]
-    return g.pycass_sso_backend
+        g.pycas_sso_backend = current_app.extensions["pycas_sso"]
+    return g.pycas_sso_backend
 
 
 def proxy_ticket_required(view):

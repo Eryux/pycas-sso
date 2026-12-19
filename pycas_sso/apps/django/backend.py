@@ -137,7 +137,7 @@ class CASAuthenticationBackend(ModelBackend):
         ) as cas:
             try:
                 data = cas.validate(ticket) if self.CAS_VERSION == 1 else cas.service_validate(
-                    ticket, pgt_url = self.CAS_PROXY_CALLBACK_URL
+                    ticket, pgt_url = self.CAS_PROXY_CALLBACK_URL, version = self.CAS_VERSION
                 )
             except CASServiceAuthenticationFailure as err:
                 raise SuspiciousOperation(err)
@@ -163,7 +163,7 @@ class CASAuthenticationBackend(ModelBackend):
         ) as cas:
             try:
                 data = await cas.avalidate(ticket) if self.CAS_VERSION == 1 else await cas.aservice_validate(
-                    ticket, pgt_url = self.CAS_PROXY_CALLBACK_URL
+                    ticket, pgt_url = self.CAS_PROXY_CALLBACK_URL, version = self.CAS_VERSION
                 )
             except CASServiceAuthenticationFailure as err:
                 raise SuspiciousOperation(err)
