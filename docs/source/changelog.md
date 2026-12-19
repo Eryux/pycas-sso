@@ -4,7 +4,7 @@ All notable changes to PyCAS-SSO are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/).
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-19
 
 ### Added
 - **Django integration** (`pycas_sso.apps.django`) with authentication backend, sync/async views, configuration helpers, and proxy support middleware/model.
