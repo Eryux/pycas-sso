@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.abspath("../../"))
 project = 'PyCAS-SSO'
 copyright = '2026, C. Nicolas'
 author = 'C. Nicolas'
-release = '0.1.0'
+release = '1.0.0'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration
@@ -24,6 +24,17 @@ extensions = [
     "sphinx.ext.napoleon",
     "sphinx_copybutton",
     "myst_parser",
+]
+
+autodoc_mock_imports = [
+    "django",
+    "asgiref",
+    "flask",
+    "werkzeug",
+    "fastapi",
+    "starlette",
+    "pydantic",
+    "pydantic_settings",
 ]
 
 templates_path = ['_templates']

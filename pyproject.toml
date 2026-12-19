@@ -4,30 +4,35 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pycas-sso"
-version = "0.1.0-1"
-description = "Python client for the CAS protocol, compatible with several HTTP clients with asynchronous support."
+version = "1.0.0"
+description = "PyCAS-SSO is a Python client for the CAS (Central Authentication Service) protocol. It supports both synchronous and asynchronous code and works with multiple HTTP libraries."
 keywords = ["cas", "sso", "central authentication service", "authentication", "cas protocol", "security"]
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 
 authors = [ 
-    { name = "Eryux", email = "nicolas.cnd@outlook.com" } 
+    { name = "Eryux", email = "nicolas.cnd@outlook.com" }
 ]
 
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: BSD License",
   "Operating System :: OS Independent",
 
+  "Framework :: Django",
+  "Framework :: Flask",
+  "Framework :: FastAPI",
+
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
 
   "Topic :: Internet :: WWW/HTTP",
   "Topic :: Software Development :: Libraries",
-  "Topic :: Security",
+  "Topic :: Security"
 ]
 
 dependencies = [
@@ -46,6 +51,10 @@ httpx = [
     "httpx"
 ]
 
+httpx2 = [
+    "httpx2"
+]
+
 requests = [
     "requests"
 ]
@@ -60,8 +69,9 @@ Repository = "https://github.com/unguestapp/pycas-sso"
 Changelog = "https://github.com/unguestapp/pycas-sso/blob/main/CHANGELOG.md"
 
 [tool.pytest.ini_options]
-minversion = "7.0"
+minversion = "8.0"
 addopts = "--cov=pycas_sso --cov-report=term-missing"
-asyncio_mode = "auto"
 testpaths = ["tests"]
 pythonpath = ["pycas_sso"]
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"

@@ -1,54 +1,72 @@
-# PyCAS-SSO : Python CAS client
+# PyCAS-SSO
 
 [![GitHub](https://img.shields.io/badge/github-pycas--sso-blue?logo=github)](https://github.com/unguestapp/pycas-sso)
 [![PyPI](https://img.shields.io/badge/PyPI-pycas--sso-blue)](https://pypi.org/project/pycas-sso/)
-[![Python Version](https://img.shields.io/badge/Python->=3.10-yellowgreen)](https://www.python.org/downloads/)
+[![Python Version](https://img.shields.io/badge/Python->=3.11-yellowgreen)](https://www.python.org/downloads/)
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-orange.svg)](https://opensource.org/license/bsd-3-clause)
 
-PyCAS-SSO is a Python client for the CAS protocol (Central Authentication Service), compatible with multiple HTTP clients and including asynchronous support.
+**PyCAS-SSO** is a Python client for the **CAS (Central Authentication Service)** protocol. It supports both synchronous and asynchronous code, works with multiple HTTP libraries, and includes ready-to-use integrations for popular web frameworks.
 
 ---
 
 ## Features
 
-- **Client for CAS Protocol** : Implementation of the CAS protocol (1.0, 2.0 and 3.0).
-- **Ticket Validation** : Support Ticket validation using CAS protocol.
-- **User Attributes** : Extract user attribute from CAS response.
-- **Multi-HTTP Clients** : Support for `requests`, `httpx`, and `aiohttp`.
-- **Async/Await** : Optional support for asynchronous programming.
-
-To get started read the [](quickstart) documentation.
-
-```{caution}
-This library is in early version. Bugs may still exist, particularly in advanced CAS features and structure might be subject to change. Use it at your own risk.
-```
+- **CAS Protocol Support**: Works with CAS 1.0, 2.0, 3.0, and SAML validation.
+- **Ticket Validation & User Attributes**: Validates service and proxy tickets and parses user attributes returned by CAS.
+- **Flexible HTTP Backends**: Choose `httpx`, `httpx2`, `requests`, or `aiohttp`.
+- **Sync & Async APIs**: Use blocking calls or `async`/`await` with the same client interface.
+- **Framework Integrations**: Built-in helpers for Django, Django REST Framework (DRF), Flask, and FastAPI.
 
 ---
 
-## Table of content
+## Supported HTTP Clients
+
+|   Client   | Synchronous | Asynchronous |           Installation            |
+|------------|-------------|--------------|-----------------------------------|
+| `requests` | ✅         | ❌           | `pip install pycas-sso[requests]` |
+| `httpx`    | ✅         | ✅           | `pip install pycas-sso[httpx]`    |
+| `httpx2`   | ✅         | ✅           | `pip install pycas-sso[httpx2]`   |
+| `aiohttp`  | ❌         | ✅           | `pip install pycas-sso[aiohttp]`  |
+
+The library will automatically detect the available client if you don't specify one.
+
+---
+
+## Choose Your Guide
+
+- Standalone Python script or custom app: [](quickstart)
+- Django / Django REST Framework: [](django/index)
+- Flask: [](flask/index)
+- FastAPI: [](fastapi/index)
+- Full class and method reference: [](api/index)
+
+---
+
+## Table of Contents
 
 ```{toctree}
 :maxdepth: 1
 
 quickstart
-example/index
+django/index
+flask/index
+fastapi/index
 api/index
 changelog
 contributing
 
 GitHub <https://github.com/unguestapp/pycas-sso>
-PyPI <https://pypi.org>
+PyPI <https://pypi.org/project/pycas-sso/>
 ```
+
 ---
 
 ## License
 
-This project is licensed under BSD-3-Clause.
-
----
+PyCAS-SSO is distributed under the **BSD-3-Clause** license.
 
 ## Resources
 
-- [Official GitHub](https://github.com/unguestapp/pycas-sso)
+- [PyCAS-SSO on GitHub](https://github.com/unguestapp/pycas-sso)
 - [CAS Protocol Documentation](https://apereo.github.io/cas/7.3.x/protocol/Protocol-Overview.html)
 - [Apereo CAS](https://www.apereo.org/projects/cas)

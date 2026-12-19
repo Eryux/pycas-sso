@@ -3,4 +3,4 @@ sphinx-autobuild
 sphinx-copybutton
 myst-parser
 furo
-pycas-sso[httpx,requests,aiohttp]==0.1.0
+pycas-sso[httpx,httpx2,requests,aiohttp]==1.0.0

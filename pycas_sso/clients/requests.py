@@ -23,7 +23,7 @@ class CASClient_Requests(CASClientBase):
 
     def __init__(self, provider: str, service_url: str, callback_url: str, is_async:bool = False, **kwargs):
         super(CASClient_Requests, self).__init__(provider, service_url, callback_url, is_async = False)
-        self.http = requests.Session(**kwargs)
+        self.http = requests.Session()
 
     # -------------
 

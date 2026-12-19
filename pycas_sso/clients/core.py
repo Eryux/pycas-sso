@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
+from typing import Dict, Any
+
 import logging
 
 from lxml import etree
@@ -83,7 +85,7 @@ class CASClientBase:
     
     # -------------
 
-    def login_form_url(self, gateway: bool = False, renew: bool = False, use_post: bool = False) -> str:
+    def login_form_url(self, gateway: bool = False, renew: bool = False, use_post: bool = False, extra_params: Dict[str,Any]|None = None) -> str:
         """
         Construct the URL for the CAS login form.
 
@@ -108,6 +110,9 @@ class CASClientBase:
             params["renew"] = "true"
         if use_post:
             params["method"] = "POST"
+
+        if extra_params:
+            params = { **params, **extra_params }
 
         return f"{self.provider}/login?{urlencode(params)}"
     
