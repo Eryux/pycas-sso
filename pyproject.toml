@@ -19,9 +19,9 @@ classifiers = [
   "Intended Audience :: Developers",
   "Operating System :: OS Independent",
 
-  Framework :: Django,
-  Framework :: Flask,
-  Framework :: FastAPI,
+  "Framework :: Django",
+  "Framework :: Flask",
+  "Framework :: FastAPI",
 
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
