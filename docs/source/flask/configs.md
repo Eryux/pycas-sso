@@ -1,109 +1,46 @@
 # Configuration
 
-List of all configuration options available for PyCAS-SSO with Flask :
+All Flask configuration options supported by `pycas_sso.apps.flask` are listed below with the exact defaults defined in `pycas_sso/apps/flask/config.py`.
 
-```python
-# CAS provider URL
-# ---
-# type: str
-# required: yes
-CAS_ENDPOINT = "https://cas.local/protocol/cas"
+## Required Settings
 
-# FQDN of the login view from your application.
-# This field is passed as a service argument when redirecting user to
-# the CAS login page. It must be authorized by CAS provider.
-# ---
-# type: str
-# required: yes
-CAS_SERVICE_URL = "https://myapp.local/auth/cas/login"
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `CAS_ENDPOINT` | `str` | *(required)* | Base URL of your CAS server (e.g. `"https://cas.example.com/protocol/cas"`). |
+| `CAS_SERVICE_URL` | `str` | *(required)* | Service URL authorized on the CAS server. |
+| `CAS_LOGIN_URL` | `str` | *(required)* | Callback URL where CAS redirects after login with `?ticket=...`. |
 
-# FQDN of the page where user will be redirected after logged to CAS.
-# This is the page that will receive the CAS service ticket.
-# ---
-# type: str
-CAS_LOGIN_URL = "https://myapp.local/auth/cas/login"
+## HTTP Client & Protocol
 
-# HTTP client library used by PyCAS-SSO. If `default` is specified, it will select
-# the first compatible library installed otherwise choose between requests or httpx.
-# ---
-# type: str
-CAS_CLIENT_HTTPLIB = "default"
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `CAS_CLIENT_HTTPLIB` | `str` | `"default"` | HTTP backend (`"default"`, `"httpx"`, `"httpx2"`, `"requests"`). |
+| `CAS_CLIENT_KWARGS` | `dict[str, Any]` | `{}` | Extra keyword arguments forwarded to the HTTP client (e.g. timeouts, SSL options). |
+| `CAS_VERSION` | `int` | `2` | CAS protocol version (`1`, `2`, or `3`). SAML is not supported in this Flask integration. |
 
-# HTTP client additional parameters passed during initialization.
-# This is useful to set the request timeout or other option. Available options are
-# specific to the HTTP client.
-# ---
-# type: dict[str,Any]
-CAS_CLIENT_KWARGS = {}
+## Callbacks
 
-# CAS protocol version
-# Can be: 1,2 or 3. This integration does not support SAML/CAS.
-# ---
-# type: int
-CAS_VERSION = 2
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `CAS_VALIDATE_FUNC` | `list[Callable]` | `[]` | List of functions `(CASServiceValidateData) -> bool` used to accept or reject a CAS user. |
+| `CAS_LOGIN_CALLBACK` | `Callable \| None` | `None` | Function `(CASServiceValidateData) -> None` called to log the user into your app. |
+| `CAS_LOGOUT_CALLBACK` | `Callable \| None` | `None` | Function `() -> None` called before redirecting to CAS logout. |
+| `CAS_PROXY_CALLBACK` | `Callable \| None` | `None` | Function `(pgt_iou: str, pgt_id: str) -> None` called by `auth:cas.proxy_callback`. |
 
-# Python functions called to validate CAS user before login.
-# ---
-# type: Callable
-CAS_VALIDATE_FUNC = []
+## Redirects & Errors
 
-# Python method to authenticate CAS user on the application.
-# ---
-# type: Callable
-CAS_LOGIN_CALLBACK = None
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `CAS_REDIRECT_FIELD` | `str` | `"next"` | Query parameter holding the post-login redirect target. |
+| `CAS_LOGIN_REDIRECT_URL` | `str` | `"/"` | Flask endpoint name passed to `url_for()` when no `next` URL is provided. |
+| `CAS_LOGOUT_REDIRECT_URL` | `str` | `"/"` | URL passed as `service` when redirecting to CAS logout. |
+| `CAS_ERROR_REDIRECT_URL` | `str` | `"/"` | Flask endpoint name passed to `url_for()` when authentication fails. |
+| `CAS_ERROR_MSG` | `str` | `"Your account does not exist or is not authorized to log in."` | Message flashed (or returned on proxy 403) when authentication fails. |
 
-# Python method to logout user from the application before logout
-# from CAS.
-# ---
-# type: Callable
-CAS_LOGOUT_CALLBACK = None
+## Proxy (Service-to-Service)
 
-# Python method to store Proxy Granting Ticket from CAS callback
-# after user login.
-# ---
-# type: Callable
-CAS_PROXY_CALLBACK = None
-
-# Query parameter where the page to redirect the user after log in is stored
-# ---
-# type: str
-CAS_REDIRECT_FIELD = "next"
-
-# Error message if CAS user validation fail.
-# ---
-# type: str
-CAS_ERROR_MSG = "Your account does not exist or is not authorized to log in."
-
-# Default route to redirect user after log in.
-# ---
-# type: str
-CAS_LOGIN_REDIRECT_URL = ""
-
-# Default page URL to redirect user after log out.
-# ---
-# type: str
-CAS_LOGOUT_REDIRECT_URL = "https://myapp.local/"
-
-# Route for login error view
-# ---
-# type: str
-CAS_ERROR_REDIRECT_URL = ""
-
-# List of allowed services to use proxy ticket for user authentication.
-# ---
-# type: list[str]
-CAS_ALLOWED_PROXIES = []
-
-# FQDN of the page CAS provider will send the proxy granting ticket to the
-# application after user log in. If the value is set to None, PGT will not be
-# asked to CAS provider.
-# ---
-# type: str
-CAS_PROXY_CALLBACK_URL = "https://myapp.local/auth/cas/proxy/callback"
-
-# Header attribute name that contain proxy ticket used by `proxy_ticket_required`
-# to authenticate user.
-# ---
-# type: str
-CAS_PROXY_TICKET_HEADER = "X-CAS-Ticket"
-```
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `CAS_PROXY_CALLBACK_URL` | `str \| None` | `None` | HTTPS callback URL where CAS sends PGTs. Leave `None` to disable PGT requests. |
+| `CAS_PROXY_TICKET_HEADER` | `str` | `"X-CAS-Ticket"` | HTTP header read by `@proxy_ticket_required`. |
+| `CAS_ALLOWED_PROXIES` | `list[str]` | `[]` | Allowed proxy callback URLs when validating incoming `PT-` proxy tickets. |

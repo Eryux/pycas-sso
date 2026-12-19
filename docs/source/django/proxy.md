@@ -1,189 +1,165 @@
-# Sevice-to-service
+# Service-to-service
 
-The proxy system allows authenticating users from service A on service B using a Proxy Ticket (PT) sent to application B and obtained by application A via a Proxy Granting Ticket (PGT).
+CAS proxy tickets allow **Service A** to call **Service B** on behalf of an authenticated user:
 
-PyCAS-SSO provides the necessary tools to retrieve and store the proxy granting ticket sent by the CAS provider after service validation, and to retrieve a proxy ticket from the CAS provider by providing the proxy granting ticket. PyCAS-SSO also implements a way to authenticate users using a proxy ticket received in the request header.
+- **Caller role (Service A)**: Receives a **Proxy Granting Ticket (PGT)** during login, exchanges it for a one-time **Proxy Ticket (PT)**, and sends that PT to Service B.
+- **Receiver role (Service B)**: Reads the `PT-` ticket from an HTTP header (default `X-CAS-Ticket`), validates it with CAS, and authenticates the user.
 
+---
 
-## Retrieve PGT and send request to another service
+## 1. Call Another Service (Requesting a PGT and PT)
 
 ```{note}
-You must have already configured your application for CAS authentication before continuing. If not, follow the [Quick start](./basic.md) page.
+Complete the standard setup in [Quick start](./basic.md) before enabling proxy tickets.
 ```
 
-- In your Django `settings.py` file:
+### Enable PGT Storage
+
+In `settings.py`:
 
 ```python
-# FQDN of the page CAS provider will send the proxy granting ticket to the
-# application after user log in. If the value is set to None, PGT will not be
-# asked to CAS provider.
-CAS_PROXY_CALLBACK_URL = "https://myapp.local/login/proxy/callback"
-
-# Set either or not table for storing user PGT must be created and managed by
-# Django's migration.
+CAS_PROXY_CALLBACK_URL = "https://app.example.com/login/proxy/callback"
 CAS_PROXY_CREATE_TABLE = True
 ```
 
-This will enable the retrieval of the proxy granting ticket during user authentication with CAS.
-
-- Configure your database in order to store user PGTs:
+Then run migrations to create the `CASUserProxy` table (default name: `auth_cas_user_proxy`, customizable via `CAS_PROXY_TABLE_NAME`):
 
 ```bash
-python ./manage.py makemigrations pycas_sso \
-    && python ./manage.py migrate
+python manage.py makemigrations pycas_sso
+python manage.py migrate
 ```
 
-```{note}
-You can change the table name by modifying the `CAS_PROXY_TABLE_NAME` parameter. The default name is `auth_cas_user_proxy`.
-```
+### Register the Proxy Callback View
 
-- Declare the view in the `urls.py` file:
+In `urls.py`:
 
 ```python
+from django.urls import path
 from pycas_sso.apps.django.views import CASProxyCallbackView
 
 urlpatterns = [
-    ...
-    path('login/proxy/callback', CASProxyCallbackView.as_view(), name='login/proxy/callback'),
+    # ...
+    path(
+        "login/proxy/callback",
+        CASProxyCallbackView.as_view(),
+        name="cas-proxy-callback",
+    ),
 ]
 ```
 
-Or if you use `ASGI`:
+For ASGI, use `CASProxyCallbackViewAsync`:
 
 ```python
+from django.urls import path
 from pycas_sso.apps.django.views import CASProxyCallbackViewAsync
 
 urlpatterns = [
-    ...
-    path('login/proxy/callback', CASProxyCallbackViewAsync.as_view(), name='login/proxy/callback'),
+    # ...
+    path(
+        "login/proxy/callback",
+        CASProxyCallbackViewAsync.as_view(),
+        name="cas-proxy-callback",
+    ),
 ]
 ```
 
-When the CAS authentication backend verifies the authentication with the provider, if the authentication is valid, the provider will send the PGT to the URL specified by `CAS_PROXY_CALLBACK_URL`. The `CASProxyCallbackView` view retrieves the transmitted PGT and stores it in the database.
+When a user logs in, CAS sends `pgtIou` and `pgtId` to `CASProxyCallbackView`, which stores them in `CASUserProxy`. `CASLoginView` links the same `pgtIou` to the authenticated user and saves the record ID in the session.
 
-On the user side, the `CASLoginView` view associates the PGT with the authenticated user thanks to the `pgt_iou` parameter transmitted by the CAS provider.
+### Generate a Proxy Ticket and Call the Remote Service
 
-- Finally, to send request to a remote service using CAS, in a view:
+**Synchronous view:**
 
 ```python
 import requests
-
-from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
-
+from django.http import HttpResponse
 from pycas_sso.apps.django.model import CASUserProxy
 
+
 @login_required
-def myview(request):
-    service = "https://myotherapp.local/auth"
+def call_remote_service(request):
+    target_service = "https://api.example.com/protected"
+    proxy_ticket = CASUserProxy.objects.get_proxy_ticket(request, target_service)
 
-    # We generate a proxy ticket for the connected user and the
-    # remote service to contact:
-    proxy_ticket = CASUserProxy.objects.get_proxy_ticket(request, service)
-
-    # We can now use the PT to send a request to the remote service:
-    r = requests.get(service, params = {'ticket': proxy_ticket})
-
-    return HttpResponse(r.content)
+    response = requests.get(
+        target_service,
+        headers={"X-CAS-Ticket": proxy_ticket},
+    )
+    return HttpResponse(response.content)
 ```
 
-Or if you use `ASGI` and `httpx`:
+**Asynchronous view (ASGI + `httpx`):**
 
 ```python
 import httpx
+from django.http import HttpResponse
+from pycas_sso.apps.django.model import CASUserProxy
 
-...
 
-async def myview(request):
-    service = "https://myotherapp.local/auth"
+async def call_remote_service(request):
+    target_service = "https://api.example.com/protected"
+    proxy_ticket = await CASUserProxy.objects.aget_proxy_ticket(request, target_service)
 
-    # We generate a proxy ticket for the connected user and the
-    # remote service to contact:
-    proxy_ticket = await CASUserProxy.objects.aget_proxy_ticket(request, service)
-
-    # We can now use the PT to send a request the remote service:
     async with httpx.AsyncClient() as http_client:
-        r = await http_client.get(service, params = {'ticket': proxy_ticket})
-
-    return HttpResponse(r.content)
+        response = await http_client.get(
+            target_service,
+            headers={"X-CAS-Ticket": proxy_ticket},
+        )
+    return HttpResponse(response.content)
 ```
 
+---
 
-## Authenticate with CAS Proxy Ticket
+## 2. Authenticate Incoming Requests with a Proxy Ticket
 
-In your Django `settings.py` file:
-
-- Add `pycas_sso.apps.django` to `INSTALLED_APPS` before your application and add `pycas_sso.apps.django.backend.CASAuthenticationBackend` to the `AUTHENTICATION_BACKENDS` list:
+To accept requests carrying a proxy ticket header (default `X-CAS-Ticket`), enable `CASProxyMiddleware` in `settings.py`:
 
 ```python
 INSTALLED_APPS = [
-    ...
-    'pycas_sso.apps.django',
-    'your_app'
+    # ...
+    "pycas_sso.apps.django",
+    "your_app",
 ]
-```
 
-```python
 AUTHENTICATION_BACKENDS = [
-    'django.contrib.auth.backends.ModelBackend',
-    'pycas_sso.apps.django.backend.CASAuthenticationBackend'
+    "django.contrib.auth.backends.ModelBackend",
+    "pycas_sso.apps.django.backend.CASAuthenticationBackend",
 ]
-```
 
-- Add `pycas_sso.apps.django.middleware.CASProxyMiddleware` to the `MIDDLEWARE` list:
-
-```python
 MIDDLEWARE = [
-    ...
-    'pycas_sso.apps.django.middleware.CASProxyMiddleware',
+    # ...
+    "pycas_sso.apps.django.middleware.CASProxyMiddleware",
 ]
-```
 
-```{note}
-The `CASProxyMiddleware` middleware will retrieve the proxy ticket transmitted in the request's headers (X-CAS-Ticket by default) and then validate the proxy ticket and assign the user in `request.user`.
-```
-
-- Then add and configure these options at the end of the file:
-
-```python
-# CAS provider URL
-CAS_ENDPOINT = "https://cas.local/protocol/cas"
-
-# Specify the CAS attribute used to match the username on the application.
-# By default is set to `cas:user` which is the username provided by CAS.
-CAS_MATCH_FIELD_ATTR = "cas:user"
-
-# Map user CAS attributes to User instance.
-# Value must be a dict[str,str] where key is the attribute from User model and
-# value is the CAS attribute name.
-# For more advanced mapping, check the FAQ >> How to map groups or permissions ?
-CAS_MAP_USERDATA = { "email": "mail", "last_name": "sn", "first_name": "givenName" }
-
-# Create and add user to the application
+CAS_ENDPOINT = "https://cas.example.com/protocol/cas"
+CAS_SERVICE_URL = "https://api.example.com/protected"
+CAS_LOGIN_URL = "https://api.example.com/protected"
 CAS_CREATE_USER = True
-
-# Update User attribute on the application after the User logged in with CAS.
-# Note: CAS_CREATE_USER = True will always trigger a user update.
 CAS_UPDATE_USER = True
+CAS_MATCH_FIELD_ATTR = "cas:user"
+CAS_MAP_USERDATA = {
+    "email": "mail",
+    "first_name": "givenName",
+    "last_name": "sn",
+}
 
-# List of allowed services to use proxy ticket for user authentication.
-CAS_ALLOWED_PROXIES = ['https://myapp.local/login/proxy/callback']
+# Only allow proxy tickets issued via these proxy callback URLs
+CAS_ALLOWED_PROXIES = ["https://app.example.com/login/proxy/callback"]
 ```
 
-To restrict access to a view, you can use the `login_required` decorator:
+`CASProxyMiddleware` validates the ticket found in `CAS_PROXY_TICKET_HEADER`, verifies the proxy URL is listed in `CAS_ALLOWED_PROXIES`, and sets `request.user` (or returns HTTP `403 Forbidden` on failure). It supports both sync and async Django middleware stacks.
+
+Protected views can then use standard Django authentication:
 
 ```python
-import json
-
-from django.http import HttpResponse
 from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+
 
 @login_required
 def protected(request):
-    data = { 
+    return JsonResponse({
         "user_id": request.user.pk,
-        "username": request.user.username
-    }
-
-    return HttpResponse(json.dumps(data), content_type = "application/json")
+        "username": request.user.username,
+    })
 ```

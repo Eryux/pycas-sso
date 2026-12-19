@@ -1,15 +1,14 @@
 # FastAPI
 
-> FastAPI is a modern, fast (high-performance), web framework for building APIs with Python based on standard Python type hints. - FastAPI
+Integrate CAS Single Sign-On into FastAPI using `pycas_sso.apps.fastapi`. It provides Pydantic-based settings, async login/logout URL helpers, and FastAPI security dependencies for service and proxy tickets.
 
-PyCAS-SSO offers tools to simplify CAS integration into a FastAPI application. These tools can be found in the `pycas_sso.apps.fastapi` module.
-
-## Table of content
+## Table of Contents
 
 ```{toctree}
-:maxdept: 1
+:maxdepth: 1
 
 howto
 config
 proxy
+api
 ```

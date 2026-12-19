@@ -1,8 +1,8 @@
 # Flask
 
-The fastest way to integrate CAS to your Flask applications with PyCAS-SSO is to use the Flask extension provided by PyCAS-SSO in `pycas_sso.apps.flask`.
+Integrate CAS Single Sign-On into Flask using the `pycas_sso.apps.flask` extension. It registers the login, logout, and proxy-callback blueprint routes and lets you plug in your own user storage logic via callbacks.
 
-## Table of content
+## Table of Contents
 
 ```{toctree}
 :maxdepth: 1
@@ -10,4 +10,5 @@ The fastest way to integrate CAS to your Flask applications with PyCAS-SSO is to
 basic
 configs
 proxy
+api
 ```

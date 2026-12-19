@@ -1,150 +1,51 @@
 # Configuration
 
-List of all configuration options available for PyCAS-SSO Django module :
+All Django settings supported by `pycas_sso.apps.django` are listed below with the exact defaults defined in `pycas_sso/apps/django/config.py`.
 
-```python
-# CAS provider URL
-# ---
-# type: str
-# required: yes
-CAS_ENDPOINT = "https://cas.local/protocol/cas"
+## Required Settings
 
-# FQDN of the login view from your application.
-# This field is passed as a service argument when redirecting user to
-# the CAS login page. It must be authorized by CAS provider.
-# ---
-# type: str
-# required: yes
-CAS_SERVICE_URL = "https://myapp.local/login"
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `CAS_ENDPOINT` | `str` | *(required)* | Base URL of your CAS server (e.g. `"https://cas.example.com/protocol/cas"`). |
+| `CAS_SERVICE_URL` | `str` | *(required)* | Service URL authorized on the CAS server. |
+| `CAS_LOGIN_URL` | `str` | *(required)* | Callback URL where CAS redirects after login with `?ticket=...`. |
 
-# FQDN of the page where user will be redirected after logged to CAS.
-# This is the page that will receive the CAS service ticket.
-# ---
-# type: str
-CAS_LOGIN_URL = "https://myapp.local/login"
+## HTTP Client & Protocol
 
-# HTTP client library used by PyCAS-SSO. If `default` is specified, it will select
-# the first compatible library installed. If your Django application uses ASGI, you
-# should use httpx.
-# ---
-# type: str
-CAS_CLIENT_HTTPLIB = "default"
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `CAS_CLIENT_HTTPLIB` | `str` | `"default"` | HTTP backend (`"default"`, `"httpx"`, `"httpx2"`, `"requests"`). Use `"httpx"` or `"httpx2"` for ASGI. |
+| `CAS_CLIENT_KWARGS` | `dict[str, Any]` | `{}` | Extra keyword arguments forwarded to the HTTP client (e.g. timeouts, SSL options). |
+| `CAS_VERSION` | `int` | `2` | CAS protocol version (`1`, `2`, or `3`). SAML is not supported in this Django integration. |
 
-# HTTP client additional parameters passed during initialization.
-# This is useful to set the request timeout or other option. Available options are
-# specific to the HTTP client.
-# ---
-# type: dict[str,Any]
-CAS_CLIENT_KWARGS = {}
+## User Creation & Mapping
 
-# CAS protocol version
-# Can be: 1,2 or 3. This Django integration does not support SAML/CAS.
-# ---
-# type: int
-CAS_VERSION = 2
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `CAS_CREATE_USER` | `bool` | `False` | Create a local Django user automatically if no matching user exists. |
+| `CAS_UPDATE_USER` | `bool` | `True` | Update the local user on every successful CAS login. |
+| `CAS_USERMODEL_FIELD` | `str` | `"username"` | Field on your Django user model used to look up the user. |
+| `CAS_MATCH_FIELD_ATTR` | `str` | `"cas:user"` | CAS attribute matched against `CAS_USERMODEL_FIELD`. `"cas:user"` uses the returned username. |
+| `CAS_MAP_USERDATA` | `dict[str, str]` | `{}` | Mapping of `{user_model_field: cas_attribute_name}` applied by `map_user_data()`. |
 
-# Determines if the user account must be created if it does not exist 
-# in the application.
-# ---
-# type: bool
-CAS_CREATE_USER = False
+## Redirects & Errors
 
-# Update user model from the application after each authentication
-# ---
-# type: bool
-CAS_UPDATE_USER = True
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `CAS_REDIRECT_FIELD` | `str` | `"next"` | Query parameter holding the post-login redirect target. |
+| `CAS_REDIRECT_HTTPS_ONLY` | `bool` | `False` | Restrict post-login redirect URLs to HTTPS. |
+| `CAS_LOGIN_REDIRECT_URL` | `str` | `"/"` | Fallback URL or URL name after login when no `next` URL is provided. |
+| `CAS_LOGOUT_REDIRECT_URL` | `str` | `"/"` | URL passed as `service` when redirecting to CAS logout. |
+| `CAS_ERROR_REDIRECT_URL` | `str` | `"/"` | URL or URL name to redirect to when authentication fails. |
+| `CAS_ERROR_MSG` | `str` | `"Your account does not exist or is not authorized to log in."` | Message stored in Django `messages` (or returned on proxy 403) when auth fails. |
 
-# User model field to use to authenticate user.
-# Some applications may want to use the email field or a custom one.
-# ---
-# type: string
-CAS_USERMODEL_FIELD = "username"
+## Proxy (Service-to-Service)
 
-# The CAS attribute used to match the CAS_USERMODEL_FIELD in User model.
-# By default is set to `cas:user` which is the username provided by CAS.
-# ---
-# type: str
-CAS_MATCH_FIELD_ATTR = "cas:user"
-
-# Map user CAS attributes to User instance.
-# Value must be a dict[str,str] where key is the attribute from User model and
-# value is the CAS attribute name.
-#
-# example:
-#   CAS_MAP_USERDATA = { 
-#       "email": "mail", 
-#       "last_name": "sn", 
-#       "first_name": "givenName" 
-#   }
-#
-# For more advanced mapping, check the FAQ >> Advanced mapping.
-# ---
-# type: dict[str,str]
-CAS_MAP_USERDATA = {}
-
-# Query parameter where the page to redirect the user after log in is stored
-# ---
-# type: str
-CAS_REDIRECT_FIELD = "next"
-
-# Error message if authentication fails due to non-existing or unallowed user account.
-# ---
-# type: str
-CAS_ERROR_MSG = "Your account does not exist or is not authorized to log in."
-
-# Only allow HTTPS for redirect URL. This does not apply to internal URL.
-# ---
-# type: bool
-CAS_REDIRECT_HTTPS_ONLY = False
-
-# Default page URL to redirect user after log in.
-# ---
-# type: str
-CAS_LOGIN_REDIRECT_URL = LOGIN_REDIRECT_URL
-
-# Default page URL to redirect user after log out.
-# ---
-# type: str
-CAS_LOGOUT_REDIRECT_URL = LOGOUT_REDIRECT_URL
-
-# URI for log in error view
-# ---
-# type: str
-CAS_ERROR_REDIRECT_URL = "/login/error"
-
-# FQDN of the page CAS provider will send the proxy granting ticket to the
-# application after user log in. If the value is set to None, PGT will not be
-# asked to CAS provider.
-# ---
-# type: str
-CAS_PROXY_CALLBACK_URL = "https://myapp.local/login/proxy/callback"
-
-# Set either or not table for storing user PGT must be created and managed by
-# Django's migration. If you are not using CAS proxy there is not need to
-# create this table.
-# ---
-# type: bool
-CAS_PROXY_CREATE_TABLE = False
-
-# Name of the table used to store user PGT.
-# ---
-# type: str
-CAS_PROXY_TABLE_NAME = "auth_cas_user_proxy"
-
-# Session attribute name used to store entry id corresponding to the connected 
-# user PGT in user PGT table.
-# ---
-# type: str
-CAS_PROXY_SESSION_FIELD = "_cas_user_proxy"
-
-# Header attribute name that contain proxy ticket used by `CASProxyMiddleware`
-# to authenticate user.
-# ---
-# type: str
-CAS_PROXY_TICKET_HEADER = "X-CAS-Ticket"
-
-# List of allowed services to use proxy ticket for user authentication.
-# ---
-# type: list[str]
-CAS_ALLOWED_PROXIES = []
-```
+| Setting | Type | Default | Description |
+| --- | --- | --- | --- |
+| `CAS_PROXY_CALLBACK_URL` | `str \| None` | `None` | HTTPS callback URL where CAS sends PGTs. Leave `None` to disable PGT requests. |
+| `CAS_PROXY_CREATE_TABLE` | `bool` | `False` | Set to `True` so Django migrations create and manage the PGT storage table. |
+| `CAS_PROXY_TABLE_NAME` | `str` | `"auth_cas_user_proxy"` | Database table name used by `CASUserProxy`. |
+| `CAS_PROXY_SESSION_FIELD` | `str` | `"_cas_user_proxy"` | Session key storing the primary key of the user's `CASUserProxy` record. |
+| `CAS_PROXY_TICKET_HEADER` | `str` | `"X-CAS-Ticket"` | HTTP header read by `CASProxyMiddleware` and DRF `CASProxyTicketAuthentication`. |
+| `CAS_ALLOWED_PROXIES` | `list[str]` | `[]` | Allowed proxy callback URLs when validating incoming `PT-` proxy tickets. |

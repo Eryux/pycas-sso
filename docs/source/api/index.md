@@ -1,12 +1,16 @@
 # API Reference
 
-```{eval-rst}  
+Reference documentation generated directly from the `pycas_sso` package docstrings.
+
+```{eval-rst}
 .. automodule:: pycas_sso
    :members:
    :show-inheritance:
 ```
 
-## Main module
+## Client Factory
+
+Use `CASClient.create()` as the entry point for instantiating a CAS client.
 
 ```{eval-rst}
 .. automodule:: pycas_sso.cas
@@ -14,9 +18,9 @@
    :show-inheritance:
 ```
 
-## Client interface
+## Base Client Interface
 
-**Never use client interface directly, use factory method [](#pycas_sso.cas.CASClient.create) instead.**
+Abstract base class defining the shared sync and async CAS operations. Always instantiate clients through [](#pycas_sso.cas.CASClient.create) rather than using these classes directly.
 
 ```{eval-rst}
 .. automodule:: pycas_sso.clients
@@ -28,9 +32,9 @@
    :show-inheritance:
 ```
 
-## Specific client interface
+## HTTP Client Implementations
 
-**Never use client interface directly, use factory method [](#pycas_sso.cas.CASClient.create) instead.**
+Library-specific transport classes selected by `CASClient.create(http_lib=...)`.
 
 ```{eval-rst}
 .. autoclass:: pycas_sso.clients.httpx_core.CASClientBaseHTTPX
@@ -46,13 +50,17 @@
 
 ## Exceptions
 
+Error code mappings and exceptions raised when CAS authentication or proxy requests fail.
+
 ```{eval-rst}
 .. automodule:: pycas_sso.errors
    :members:
    :show-inheritance:
 ```
 
-## Miscellaneous
+## Data Schemas
+
+Dataclasses returned by login, ticket validation, proxy, and logout parsing methods.
 
 ```{eval-rst}
 .. automodule:: pycas_sso.schemas

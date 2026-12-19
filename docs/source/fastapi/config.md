@@ -1,108 +1,86 @@
 # Configuration
 
-The configuration of the PyCAS-SSO FastAPI module relies on the `pydantic-settings` module: [Pydantic: Settings management](https://pydantic.dev/docs/validation/latest/concepts/pydantic_settings/).
+FastAPI configuration uses `CASSettings`, a [Pydantic Settings](https://docs.pydantic.dev/latest/concepts/pydantic_settings/) model defined in `pycas_sso.apps.fastapi.config`. It automatically reads environment variables and `.env` files (UTF-8, ignoring extra keys).
 
-The `CASSettings` class in `pycas_sso.apps.fastapi.config` contains all options for the module. You can customize these options as follows:
+## Setup Example
 
 ```python
 from fastapi import FastAPI
-from pycas_sso.apps.fastapi import setup_pycas
-from pycas_sso.apps.fastapi.config import CASSettings
+from pycas_sso.apps.fastapi import CASSettings, setup_pycas
 
 app = FastAPI()
 
 settings = CASSettings(
-    cas_endpoint = "https://cas.local/protocol/cas",
-    cas_service_url = "https://myapp.local/auth/redirect",
-    cas_login_url = "https://myapp.local/auth/redirect",
-    cas_proxy_callback_url = "https://myapp.local/auth/callback"
+    cas_endpoint="https://cas.example.com/protocol/cas",
+    cas_service_url="https://app.example.com/auth/redirect",
+    cas_login_url="https://app.example.com/auth/redirect",
+    cas_proxy_callback_url="https://app.example.com/auth/callback",
 )
 
-setup_pycas(app, settings = settings)
+setup_pycas(app, settings=settings)
 ```
 
-Parameters can then be retrieved in views thanks to the `get_settings` function:
+Or define the same values in a `.env` file and call `setup_pycas(app)`:
 
-```python
-from fastapi import FastAPI, Request
-from pycas_sso.apps.fastapi.config import get_settings
-
-app = FastAPI()
-
-...
-
-@app.get("/")
-async def homepage(request: Request):
-    pycas_settings = get_settings(request)
+```
+CAS_ENDPOINT=https://cas.example.com/protocol/cas
+CAS_SERVICE_URL=https://app.example.com/auth/redirect
+CAS_LOGIN_URL=https://app.example.com/auth/redirect
+CAS_LOGOUT_REDIRECT_URL=https://app.example.com/
 ```
 
-Or as a dependency:
+## Accessing Settings in Routes
+
+Call `get_settings(request)` directly or inject it with `Depends`:
 
 ```python
 from typing import Annotated
-from fastapi import FastAPI, Depends
-from pycas_sso.apps.fastapi.config import CASSettings, get_settings
+from fastapi import Depends, Request
+from pycas_sso.apps.fastapi import CASSettings, get_settings
 
-app = FastAPI()
 
-...
+@app.get("/direct")
+async def direct_access(request: Request):
+    settings = get_settings(request)
+    return {"cas_endpoint": settings.cas_endpoint}
 
-@app.get("/")
-async def homepage(pycas_settings: Annotated[CASSetting, Depends(get_settings)]):
-    pass
+
+@app.get("/dependency")
+async def via_dependency(settings: Annotated[CASSettings, Depends(get_settings)]):
+    return {"cas_endpoint": settings.cas_endpoint}
 ```
 
-## List of options
+---
 
-```python
-class CASSettings(BaseSettings):
+## Settings Reference
 
-    # CAS provider URL
-    # ---
-    # required: yes
-    cas_endpoint: str = ""
+### Required Settings
 
-    # FQDN of the login view from your application.
-    # This field is passed as a service argument when redirecting user to
-    # the CAS login page. It must be authorized by CAS provider.
-    # ---
-    # required: yes
-    cas_service_url: str = ""
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `cas_endpoint` | `str` | `""` | Base URL of your CAS server. |
+| `cas_service_url` | `str` | `""` | Service URL authorized on the CAS server. |
+| `cas_login_url` | `str` | `""` | Callback URL where CAS redirects after login with `?ticket=...`. |
 
-    # FQDN of the page where user will be redirected after logged to CAS.
-    # This is the page that will receive the CAS service ticket.
-    # ---
-    # required: yes
-    cas_login_url: str = ""
+### HTTP Client & Protocol
 
-    # HTTP client library used by PyCAS-SSO. If `default` is specified, it will select
-    # the first compatible library installed otherwise choose between httpx or httpx2.
-    cas_client_http_lib: str = "httpx2"
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `cas_client_http_lib` | `str` | `"httpx2"` | Async HTTP backend (`"httpx2"`, `"httpx"`, or `"default"`). |
+| `cas_client_kwargs` | `dict[str, Any]` | `{}` | Extra keyword arguments forwarded to the HTTP client. |
+| `cas_version` | `int` | `2` | CAS protocol version (`1`, `2`, or `3`). SAML is not supported. |
 
-    # HTTP client additional parameters passed during initialization.
-    # This is useful to set the request timeout or other option. Available options are
-    # specific to the HTTP client.
-    cas_client_kwargs: dict[str, Any] = {}
+### Redirects
 
-    # CAS protocol version
-    # Can be: 1,2 or 3. This integration does not support SAML/CAS.
-    cas_version: int = 2
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `cas_redirect_field` | `str` | `"next"` | Query parameter holding the post-login redirect target. |
+| `cas_logout_redirect_url` | `str` | `""` | URL passed as `service` when redirecting to CAS logout. |
 
-    # Query parameter where the page to redirect the user after log in is stored
-    cas_redirect_field: str = "next"
+### Proxy (Service-to-Service)
 
-    # Default page URL to redirect user after log out.
-    cas_logout_redirect_url: str = ""
-
-    # List of allowed services to use proxy ticket for user authentication.
-    cas_allowed_proxies: list[str] = []
-
-    # FQDN of the page CAS provider will send the proxy granting ticket to the
-    # application after user log in. If the value is set to None, PGT will not be
-    # asked to CAS provider.
-    cas_proxy_callback_url: str | None = None
-
-    # Header attribute name that contain proxy ticket used by `CASProxyAuthentication`
-    # to authenticate user.
-    cas_proxy_ticket_header: str = "X-CAS-Ticket"
-```
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `cas_proxy_callback_url` | `str \| None` | `None` | HTTPS callback URL where CAS sends PGTs. Leave `None` to disable PGT requests. |
+| `cas_proxy_ticket_header` | `str` | `"X-CAS-Ticket"` | HTTP header read by `CASProxyAuthentication`. |
+| `cas_allowed_proxies` | `list[str]` | `[]` | Allowed proxy callback URLs when validating incoming `PT-` proxy tickets. |

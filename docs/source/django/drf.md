@@ -1,12 +1,16 @@
 # REST Framework (DRF)
 
-Django REST framework is a Django extension dedicated to building REST APIs. Authentication in DRF views is different from Django views. To authenticate a CAS user in DRF, you can use the PyCAS-SSO Django integration and then use the [SessionAuthentication](https://www.django-rest-framework.org/api-guide/authentication/) module.
+Choose the authentication setup that matches how your API receives credentials:
 
-For **Proxy Ticket** authentication, which is quite common in the case of a remote API working with CAS, if you are already using the middleware: `pycas_sso.apps.django.middleware.CASProxyMiddleware`, then use the `SessionAuthentication` module from DRF again.
+| Scenario | Recommended Setup |
+| --- | --- |
+| Browser users already logged in via `CASLoginView` | DRF `SessionAuthentication` |
+| Proxy tickets validated globally by `CASProxyMiddleware` | DRF `SessionAuthentication` |
+| Proxy tickets validated **only** on specific DRF views | `CASProxyTicketAuthentication` |
 
-The `SessionAuthentication` module works by checking if a user is present and valid in `request.user`. `CASProxyMiddleware` retrieves the Proxy Ticket, validates it, then retrieves the Django user associated with the CAS user and injects it into `request.user`.
+## Using `CASProxyTicketAuthentication`
 
-If you are not using `CASProxyMiddleware`, you can use the following module in your DRF views: `pycas_sso.apps.rest_framework.authentication.CASProxyTicketAuthentication`. This module is specifically designed for DRF; it inherits from the `BaseAuthentication` class of the `rest_framework.authentication` module.
+If you are **not** using `CASProxyMiddleware`, add `pycas_sso.apps.rest_framework.authentication.CASProxyTicketAuthentication` to your view (or DRF `DEFAULT_AUTHENTICATION_CLASSES`):
 
 ```python
 from rest_framework.permissions import IsAuthenticated
@@ -15,17 +19,17 @@ from rest_framework.views import APIView
 
 from pycas_sso.apps.rest_framework.authentication import CASProxyTicketAuthentication
 
+
 class ExampleView(APIView):
     authentication_classes = [CASProxyTicketAuthentication]
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        content = {
-            'user': str(request.user)
-        }
-        return Response(content)
+        return Response({"user": str(request.user)})
 ```
 
+It reads the ticket from the `CAS_PROXY_TICKET_HEADER` header (default `X-CAS-Ticket`), checks that it starts with `PT-`, and delegates validation to Django's `CASAuthenticationBackend`.
+
 ```{warning}
-Do not use `CASProxyTicketAuthentication` if you are already using `CASProxyMiddleware`. A Proxy Ticket is only valid once; if it has already been validated by `CASProxyMiddleware`, it cannot be validated again by `CASProxyTicketAuthentication` and authentication will fail.
+Do **not** enable both `CASProxyMiddleware` and `CASProxyTicketAuthentication` on the same request. CAS proxy tickets are single-use: once validated by the middleware, the ticket cannot be validated again by DRF and authentication will fail.
 ```

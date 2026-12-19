@@ -4,18 +4,16 @@
 [![Python Version](https://img.shields.io/badge/Python->=3.11-yellowgreen)](https://www.python.org/downloads/)
 [![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-orange.svg)](https://opensource.org/license/bsd-3-clause)
 [![tests](https://github.com/unguestapp/pycas-sso/actions/workflows/tests.yml/badge.svg)](https://github.com/unguestapp/pycas-sso/actions/workflows/tests.yml)
-![coverage](https://img.shields.io/badge/Coverage-94%25-lightgrey)
 
-PyCAS-SSO is a Python client for the CAS protocol (Central Authentication Service), compatible with multiple HTTP clients with asynchronous support.
+**PyCAS-SSO** is a Python client for the **CAS (Central Authentication Service)** protocol. It supports both synchronous and asynchronous code, works with multiple HTTP libraries, and includes ready-to-use integrations for popular web frameworks.
 
 ## 🎯 Features
 
-- **Client for CAS Protocol** : Implementation of the CAS protocol (1.0, 2.0 and 3.0).
-- **Ticket validation** : Support Ticket validation using CAS protocol.
-- **User Attributes** : Extract user attribute from CAS response.
-- **Multi-HTTP Clients** : Support for `requests`, `httpx`, `httpx2` and `aiohttp`.
-- **Async/Await** : Optional support for asynchronous programming.
-- **Works with popular frameworks** : Support for Django, DRF, Flask and FastAPI.
+- **CAS Protocol Support**: Works with CAS 1.0, 2.0, 3.0, and SAML validation.
+- **Ticket Validation & User Attributes**: Validates service and proxy tickets and parses user attributes returned by CAS.
+- **Flexible HTTP Backends**: Choose `httpx`, `httpx2`, `requests`, or `aiohttp`.
+- **Sync & Async APIs**: Use blocking calls or `async`/`await` with the same client interface.
+- **Framework Integrations**: Built-in helpers for Django, Django REST Framework (DRF), Flask, and FastAPI.
 
 ## 📦 Installation
 
@@ -34,10 +32,11 @@ pip install pycas-sso[httpx]
 ```bash
 # With requests library
 pip install pycas-sso[requests]
-```
 
-```bash
-# With aiohttp library
+# - or with httpx2 -
+pip install pycas-sso[httpx2]
+
+# - or with aiohttp -
 pip install pycas-sso[aiohttp]
 ```
 
@@ -103,6 +102,12 @@ asyncio.run(main())
 
 ## 📚 Documentation
 
+- [Quickstart](docs/source/quickstart.md)
+- [Django / Django REST Framework](docs/source/django/index.md)
+- [Flask](docs/source/flask/index.md)
+- [FastAPI](docs/source/fastapi/index.md)
+- [Full class and method reference](docs/source/api/index.md)
+
 Full documentation is available at [https://pycas-sso.readthedocs.io/](https://pycas-sso.readthedocs.io/en/latest/).
 
 ### Contributing
@@ -112,104 +117,6 @@ If you want to contribute to the documentation, clone the repo. Then install req
 ```bash
 pip install -r docs/requirements.txt
 ```
-
-## 🐍 Django Integration
-
-The fastest way to integrate CAS authentication in your Django application is by using the `pycas_sso.apps.django` integration.
-
-### 1. Setup
-
-In your Django `settings.py` file:
-
-- Add `pycas_sso.apps.django` to `INSTALLED_APPS` before your application and add `pycas_sso.apps.django.backend.CASAuthenticationBackend` to the `AUTHENTICATION_BACKENDS` list:
-
-```python
-INSTALLED_APPS = [
-    ...
-    'pycas_sso.apps.django',
-    'your_app'
-]
-```
-
-```python
-AUTHENTICATION_BACKENDS = [
-    'django.contrib.auth.backends.ModelBackend',
-    'pycas_sso.apps.django.backend.CASAuthenticationBackend'
-]
-```
-
-- Configure the following options:
-
-```python
-# CAS provider URL
-CAS_ENDPOINT = "https://cas.local/protocol/cas"
-
-# FQDN of the login view from your application
-CAS_SERVICE_URL = "https://myapp.local/login"
-
-# FQDN of the page where user will be redirected after logged to CAS.
-CAS_LOGIN_URL = "https://myapp.local/login"
-
-# URI to redirect user if authentication fail
-CAS_ERROR_REDIRECT_URL = "/login/error"
-
-# Map user CAS attributes to User instance.
-# Value must be a dict[str,str] where key is the attribute from User model and
-# value is the CAS attribute name.
-CAS_MAP_USERDATA = { "email": "mail", "last_name": "sn", "first_name": "givenName" }
-
-# Create and add user to the application
-CAS_CREATE_USER = True
-
-# Update User attribute on the application after the User logged in with CAS.
-CAS_UPDATE_USER = True
-```
-
-### 2. Declare Views
-
-Edit your `urls.py` file to include the login and logout views:
-
-```python
-from pycas_sso.apps.django.views import CASLoginView, CASLogoutView
-
-urlpatterns = [
-    ...
-    path('login', CASLoginView.as_view(), name='login'),
-    path('logout', CASLogoutView.as_view(), name='logout'),
-]
-```
-
-*If you use `ASGI`, use `CASLoginViewAsync` and `CASLogoutViewAsync` instead.*
-
-### 3. Login and Logout
-
-To have users log in, redirect them to the login page:
-
-```html
-<p>You are not connected, please <a href="{% url 'login' %}">log in</a> first.</p>
-```
-
-You can also set `LOGIN_URL = CAS_LOGIN_SERVICE` in `settings.py` so views protected by the `@login_required` redirect automatically to the CAS login page.
-
-To log out users, redirect them to the logout page:
-
-```html
-<p>Hello, <b>{{ user.username }}</b>. [<a href="{% url 'logout' %}">Log out</a>]</p>
-```
-
-### 4. Error Display
-
-If an error occurs during authentication, it is stored in the sessions using Django's `messages` module. You can display it in your templates:
-
-```html
-<ul style="text-align: center;">
-    {% for message in messages %}
-        <li style="color: red;">{{ message }}</li>
-    {% endfor %}
-</ul>
-```
-
-You can customize the error message using the `CAS_ERROR_MSG` parameter.
 
 ## 🧪 Testing & Development
 
@@ -224,6 +131,8 @@ Then run the test suite with coverage:
 ```bash
 pytest -vv
 ```
+
+*Note: Application integrations are not currently covered by the tests.*
 
 ## 📝 License
 

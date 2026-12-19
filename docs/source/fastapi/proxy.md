@@ -1,210 +1,174 @@
 # Service-to-service
 
-The proxy system allows authenticating users from service A on service B using a Proxy Ticket (PT) sent to application B and obtained by application A via a Proxy Granting Ticket (PGT).
+CAS proxy tickets allow **Service A** to call **Service B** on behalf of an authenticated user:
 
-PyCAS-SSO provides the necessary tools to retrieve the proxy granting ticket sent by the CAS provider after service validation, and to retrieve a proxy ticket from the CAS provider by providing the proxy granting ticket. PyCAS-SSO also provides a dependency to authenticate CAS users using a proxy ticket received in the request header.
+- **Caller role (Service A)**: Receives a **Proxy Granting Ticket (PGT)** during login, exchanges it for a one-time **Proxy Ticket (PT)**, and sends that PT to Service B.
+- **Receiver role (Service B)**: Reads the `PT-` ticket from an HTTP header (default `X-CAS-Ticket`), validates it with CAS, and injects a `CASAuthenticatedUser`.
 
-## Retrieve PGT and send request to another service
+---
+
+## 1. Call Another Service (Requesting a PGT and PT)
 
 ```{note}
-You must have already configured your application for CAS authentication before continuing. If not, follow the [Quick start](./basic.md) page.
+Complete the standard setup in [Quick start](./howto.md) before enabling proxy tickets.
 ```
 
-When the user's `Service Ticket (ST)` is validated and the CAS user information is returned to the application, a `PGT-IOU` token is also transmitted. This token allows identifying the ownership of a `Proxy Granting Ticket (PGT)` for the user. This token is stored in `CASAuthenticatedUser.pgt_iou`.
-
-You must modify your view responsible for user authentication in the application to store and associate this token with a user in your application:
+### Enable `cas_proxy_callback_url`
 
 ```python
+from fastapi import FastAPI
+from pycas_sso.apps.fastapi import CASSettings, setup_pycas
+
+app = FastAPI()
+
+settings = CASSettings(
+    cas_endpoint="https://cas.example.com/protocol/cas",
+    cas_service_url="https://app.example.com/auth/redirect",
+    cas_login_url="https://app.example.com/auth/redirect",
+    cas_proxy_callback_url="https://app.example.com/auth/callback",
+)
+
+setup_pycas(app, settings=settings)
+```
+
+### Store `pgt_iou` on Login and `pgtId` on Callback
+
+When CAS validates a service ticket, it returns a `pgt_iou` in `CASAuthenticatedUser.pgt_iou` and separately calls your `cas_proxy_callback_url` with `?pgtIou=...&pgtId=...`. Save both in a `UserProxy` table keyed by `pgt_iou`:
+
+```python
+from typing import Annotated
+from fastapi import Depends, Request
+from fastapi.responses import RedirectResponse
+from sqlalchemy import select
+from pycas_sso.apps.fastapi.deps import CASAuthenticatedUser, CASServiceAuthentication
+
+
 @app.get("/auth/redirect")
 async def login_redirect(
     request: Request,
-    db: Database, 
+    db: Database,
     user: Annotated[CASAuthenticatedUser, Depends(CASServiceAuthentication())],
-    next: str | None = None
+    next: str | None = None,
 ):
-    """
-    The page the user is redirected to after logging in via the CAS form.
-    Validates the ticket received in the parameter and connects the user 
-    to the application. If the user does not exist in the application, 
-    it adds them. 
-    
-    Also retrieves and stores the pgtIou transmitted by the CAS provider 
-    and associates it with the user.
-    """
-    # The user's information is retrieved from the database.
-    q = await db.execute(
-        select(User).where(User.username == user.username)
-    )
-    db_user = q.scalar_one_or_none()
-    
-    if not db_user:
-        # If the user does not exist, it creates a new user account
-        db_user = User()
-        db_user.username = user.username
-        db_user.email = user.attrs["mail"]
-        db.add(db_user)
-        await db.commit()
-    else:
-        # If the user account exists, the email address is updated
-        db_user.email = user.attrs["mail"]
-        await db.commit()
-    
-    # The user is logged into the application, 
-    # and their user ID is stored in the session
+    # ... existing user lookup/create logic from Quick start ...
     request.session["user_id"] = db_user.id
-    
-    # Saves the PGT and associates it with the user
+
     if user.pgt_iou is not None:
         request.session["user_pgt"] = user.pgt_iou
-    
-        q = await db.execute(
-            select(UserProxy).where(
-                UserProxy.pgt_iou == user.pgt_iou
+
+        db_proxy = (
+            await db.execute(
+                select(UserProxy).where(UserProxy.pgt_iou == user.pgt_iou)
             )
-        )
-    
-        db_proxy = q.scalar_one_or_none()
+        ).scalar_one_or_none()
+
         if not db_proxy:
-            db_proxy = UserProxy()
-            db_proxy.user_id = db_user.id
-            db_proxy.pgt_iou = user.pgt_iou
+            db_proxy = UserProxy(user_id=db_user.id, pgt_iou=user.pgt_iou)
             db.add(db_proxy)
-            await db.commit()
         else:
             db_proxy.user_id = db_user.id
-            await db.commit()
-    
-    # The user is redirected to next or homepage.
-    if next is not None and len(next) > 0:
-        return RedirectResponse(url = next)
-    return RedirectResponse(url = '/')
-```
 
-At the same time, the CAS provider will directly transmit the `Proxy Granting Ticket (PGT)` to your application as a parameter in the URL defined by the `cas_proxy_callback_url` option:
-
-```python
-from fastapi import FastAPI
-from pycas_sso.apps.fastapi import setup_pycas
-from pycas_sso.apps.fastapi.config import CASSettings
-
-app = FastAPI()
-
-settings = CASSettings(
-    cas_endpoint = "https://cas.local/protocol/cas",
-    cas_service_url = "https://myapp.local/auth/redirect",
-    cas_login_url = "https://myapp.local/auth/redirect",
-    cas_proxy_callback_url = "https://myapp.local/auth/callback"
-)
-
-setup_pycas(app, settings = settings)
-```
-
-```python
-@app.get("/auth/callback")
-async def login_callback(db: Database, pgtIou: str, pgtId: str):
-    """
-    Retrieves the PGT sent by the CAS provider and stores it in the database.
-    """
-    q = await db.execute(
-        select(UserProxy).where(UserProxy.pgt_iou == pgtIou)
-    )
-    
-    db_proxy = q.scalar_one_or_none()
-    if db_proxy is None:
-        db_proxy = UserProxy()
-        db_proxy.pgt_iou = pgtIou
-        db_proxy.pgt_id = pgtId
-        db.add(db_proxy)
         await db.commit()
+
+    return RedirectResponse(url=next or "/")
+
+
+@app.get("/auth/callback")
+async def proxy_callback(db: Database, pgtIou: str, pgtId: str):
+    db_proxy = (
+        await db.execute(select(UserProxy).where(UserProxy.pgt_iou == pgtIou))
+    ).scalar_one_or_none()
+
+    if db_proxy is None:
+        db_proxy = UserProxy(pgt_iou=pgtIou, pgt_id=pgtId)
+        db.add(db_proxy)
     else:
         db_proxy.pgt_id = pgtId
-        await db.commit()
+
+    await db.commit()
+    return {"status": "ok"}
 ```
 
-Now that we have the `Proxy Granting Ticket (PGT)` and can associate it with a user logged into the application, we can retrieve a `Proxy Ticket (PT)` and contact another service:
+### Exchange the PGT for a PT and Call Service B
 
 ```python
-@app.get("/api/proxy/ticket")
-async def proxy_ticket(request: Request, db: Database, user: RequireUser):
-    """
-    Retrieves a Proxy Ticket from the CAS provider using the associated
-    PGT for the user.
-    """
+import httpx
+from fastapi import HTTPException, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy import select
+from pycas_sso.apps.fastapi.utils import get_proxy_ticket
+
+
+@app.get("/api/proxy/call")
+async def call_remote_service(request: Request, db: Database, user: RequireUser):
     pgt_iou = request.session.get("user_pgt")
-    
     if pgt_iou is None:
-        raise HTTPException(400, "Connected user doesn't have PGT associated.")
-    
-    q = await db.execute(
-        select(UserProxy).where(
-            UserProxy.pgt_iou == pgt_iou,
-            UserProxy.user_id == user.id
+        raise HTTPException(400, "No PGT associated with the current session.")
+
+    db_proxy = (
+        await db.execute(
+            select(UserProxy).where(
+                UserProxy.pgt_iou == pgt_iou,
+                UserProxy.user_id == user.id,
+            )
         )
-    )
-    
-    db_proxy = q.scalar_one_or_none()
-    if db_proxy is not None:
-        settings = get_settings(request)
-    
-        pt = await get_proxy_ticket(
-            request,
-            db_proxy.pgt_id,
-            settings.cas_service_url
+    ).scalar_one_or_none()
+
+    if db_proxy is None or db_proxy.pgt_id is None:
+        raise HTTPException(400, "No PGT found for the current user.")
+
+    target_service = "https://api.example.com/v1/auth"
+    proxy_ticket = await get_proxy_ticket(request, db_proxy.pgt_id, target_service)
+
+    async with httpx.AsyncClient() as http_client:
+        response = await http_client.get(
+            target_service,
+            headers={"X-CAS-Ticket": proxy_ticket},
         )
-    
-        async with httpx.AsyncClient() as http_client:
-            r = await http_client.get(service, params = {'ticket': proxy_ticket})
-    
-        return JSONResponse(r.json())
-    
-    raise HTTPException(400, "Connected user doesn't have PGT associated.")
+
+    return JSONResponse(response.json())
 ```
 
-## Authenticate with a CAS Proxy Ticket
+---
 
-To validate a proxy ticket and retrieve the CAS user information in your application, use the `CASProxyAuthentication` dependency. This dependency retrieves the PT from the header defined by `cas_proxy_ticket_header` (X-CAS-Ticket by default). Also ensure that you define the allowed proxies in `cas_allowed_proxies`.
+## 2. Protect Routes with a Proxy Ticket
+
+On the receiving API, configure `cas_allowed_proxies` and use the `CASProxyAuthentication` dependency. It reads the ticket from `cas_proxy_ticket_header` (default `X-CAS-Ticket`):
 
 ```python
-from fastapi import FastAPI
-from pycas_sso.apps.fastapi import setup_pycas
-from pycas_sso.apps.fastapi.config import CASSettings
+from typing import Annotated
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import JSONResponse
+from sqlalchemy import select
+from pycas_sso.apps.fastapi import CASSettings, setup_pycas
+from pycas_sso.apps.fastapi.deps import CASAuthenticatedUser, CASProxyAuthentication
 
 app = FastAPI()
 
 settings = CASSettings(
-    cas_endpoint = "https://cas.local/protocol/cas",
-    cas_service_url = "https://myapi.local/v1/auth",
-    cas_login_url = "https://myapi.local/v1/auth",
-    cas_allowed_proxies = ['https://myapp.local/auth/callback']
+    cas_endpoint="https://cas.example.com/protocol/cas",
+    cas_service_url="https://api.example.com/v1/auth",
+    cas_login_url="https://api.example.com/v1/auth",
+    cas_allowed_proxies=["https://app.example.com/auth/callback"],
 )
 
-setup_pycas(app, settings = settings)
-```
+setup_pycas(app, settings=settings)
 
-```python
-from pycas_sso.apps.fastapi.deps import CASProxyAuthentication
 
 @app.get("/v1/auth")
 async def proxy_protected(
     db: Database,
-    user: Annotated[CASAuthenticatedUser, Depends(CASProxyAuthentication())]
+    user: Annotated[CASAuthenticatedUser, Depends(CASProxyAuthentication())],
 ):
-    """
-    Validates the Proxy Ticket received via headers and returns the
-    corresponding user.
-    """
-    q = await db.execute(
-        select(User).where(
-            User.username == user.username
-        )
-    )
-    
-    db_user = q.scalar_one_or_none()
-    if db_user is not None:
-        return JSONResponse({ 
-            "user_id": db_user.id,
-            "username": db_user.username
-        })
-    
-    raise HTTPException(401, "Proxy Ticket is valid but user is not.")
+    db_user = (
+        await db.execute(select(User).where(User.username == user.username))
+    ).scalar_one_or_none()
+
+    if db_user is None:
+        raise HTTPException(401, "Proxy ticket is valid, but user is not authorized.")
+
+    return JSONResponse({
+        "user_id": db_user.id,
+        "username": db_user.username,
+    })
 ```
