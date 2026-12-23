@@ -4,6 +4,11 @@ All notable changes to PyCAS-SSO are documented here.
 
 This project follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-23
+
+### Fixed
+- Fixed `CASServiceAuthentication` dependency in FastAPI integration to use `settings.cas_version` instead of `self.CAS_VERSION`.
+
 ## [1.0.0] - 2026-12-19
 
 ### Added
@@ -29,5 +34,6 @@ This project follows [Keep a Changelog](https://keepachangelog.com/) and [Semant
 - Support for `httpx`, `requests`, and `aiohttp` HTTP clients.
 - Documentation and quickstart guide.
 
-[1.0.0]: https://github.com/unguestapp/pycas-sso/compare/v0.1.0...HEAD
+[1.0.1]: https://github.com/unguestapp/pycas-sso/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/unguestapp/pycas-sso/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/unguestapp/pycas-sso/releases/tag/v0.1.0

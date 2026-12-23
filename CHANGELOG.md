@@ -5,6 +5,11 @@ All notable changes to this PyCAS-SSO will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-23
+
+### Fixed
+- Fixed `CASServiceAuthentication` dependency in FastAPI integration to use `settings.cas_version` instead of `self.CAS_VERSION`.
+
 ## [1.0.0] - 2026-12-19
 
 ### Added
