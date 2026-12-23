@@ -152,7 +152,7 @@ class CASServiceAuthentication(CASBaseAuthentication):
                     data = await cas.avalidate(ticket)
                 else:
                     data =  await cas.aservice_validate(
-                        ticket, pgt_url = settings.cas_proxy_callback_url, version = self.CAS_VERSION
+                        ticket, pgt_url = settings.cas_proxy_callback_url, version = settings.cas_version)
                     )
             except CASServiceAuthenticationFailure as err:
                 raise self._authentication_error(str(err))
