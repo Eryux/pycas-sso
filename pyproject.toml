@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pycas-sso"
-version = "1.0.0"
+version = "1.0.1"
 description = "PyCAS-SSO is a Python client for the CAS (Central Authentication Service) protocol. It supports both synchronous and asynchronous code and works with multiple HTTP libraries."
 keywords = ["cas", "sso", "central authentication service", "authentication", "cas protocol", "security"]
 readme = "README.md"
